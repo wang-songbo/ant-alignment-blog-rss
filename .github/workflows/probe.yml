@@ -26,6 +26,6 @@ jobs:
       - name: Push to probe branch
         run: |
           cd probe
-          git init -q -b probe && git add -A
+          git init -q --object-format=sha1 -b probe && git add -A
           git -c user.name=probe -c user.email=probe@users.noreply.github.com commit -qm probe
           git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" probe
