@@ -1,7 +1,7 @@
 name: probe
 on: workflow_dispatch
 permissions:
-  contents: read
+  contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -23,7 +23,9 @@ jobs:
             curl -sSL -A "$UA" -o "article$i.html" "$u"
           done
           ls -la
-      - uses: actions/upload-artifact@v4
-        with:
-          name: probe
-          path: probe/
+      - name: Push to probe branch
+        run: |
+          cd probe
+          git init -q --object-format=sha256 -b probe && git add -A
+          git -c user.name=probe -c user.email=probe@users.noreply.github.com commit -qm probe
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" probe
