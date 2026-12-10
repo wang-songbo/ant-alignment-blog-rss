@@ -1,0 +1,1055 @@
+{
+ "https://alignment.anthropic.com/2024/anthropic-fellows-program/index.html": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "December 2024",
+  "published": "2024-12-31T23:56:00Z",
+  "snapshot": {
+   "summary": "We're launching the Anthropic Fellows Program for AI Safety Research, a pilot initiative designed to accelerate AI safety research and foster research talent.",
+   "title": "Introducing the Anthropic Fellows Program for AI Safety Research"
+  }
+ },
+ "https://alignment.anthropic.com/2024/how-to-alignment-faking/index.html": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "December 2024",
+  "published": "2024-12-31T23:58:00Z",
+  "snapshot": {
+   "summary": "We describe how to get started with experimenting with our demonstration of alignment faking, and present some ideas for future research.",
+   "title": "How to Replicate and Extend our Alignment Faking Demo"
+  }
+ },
+ "https://alignment.anthropic.com/2024/rogue-eval/index.html": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "December 2024",
+  "published": "2024-12-31T23:57:00Z",
+  "snapshot": {
+   "summary": "We describe how highly capable LLMs might disable their monitor, and evaluate the ability of current LLMs to do so in a toy setting.",
+   "title": "A Toy Evaluation of Inference Code Tampering"
+  }
+ },
+ "https://alignment.anthropic.com/2024/safety-cases/index.html": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "November 2024",
+  "published": "2024-11-30T23:58:00Z",
+  "snapshot": {
+   "summary": "We sketch out three hypothetical arguments one could make to rule out misalignment risks in powerful near-future models capable of sabotage.",
+   "title": "Three Sketches of ASL-4 Safety Case Components"
+  }
+ },
+ "https://alignment.anthropic.com/2025/activation-oracles/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "December 2025",
+  "published": "2025-12-31T23:58:00Z",
+  "snapshot": {
+   "summary": "We train language models to answer questions about their own activations in natural language and evaluate how well they generalize to settings very unlike their training, such as uncovering misalignment introduced during fine-tuning.",
+   "title": "Activation Oracles: Training and Evaluating LLMs as General-Purpose Activation Explainers"
+  }
+ },
+ "https://alignment.anthropic.com/2025/alignment-faking-mitigations/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "December 2025",
+  "published": "2025-12-31T23:57:00Z",
+  "snapshot": {
+   "summary": "We construct a diverse array of model organisms of alignment faking and study mitigations that could be used during RL to decrease alignment faking and compliance gaps.",
+   "title": "Towards training-time mitigations for alignment faking in RL"
+  }
+ },
+ "https://alignment.anthropic.com/2025/alignment-faking-revisited/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "April 2025",
+  "published": "2025-04-30T23:55:00Z",
+  "snapshot": {
+   "summary": "We present a replication and extension of an alignment faking model organism.",
+   "title": "Alignment Faking Revisited: Improved Classifiers and Open Source Extensions"
+  }
+ },
+ "https://alignment.anthropic.com/2025/anthropic-fellows-program-2026/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "December 2025",
+  "published": "2025-12-31T23:55:00Z",
+  "snapshot": {
+   "summary": "Apply now for our AI safety research fellowship.",
+   "title": "Anthropic Fellows Program 2026"
+  }
+ },
+ "https://alignment.anthropic.com/2025/auditing-mo-replication/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "December 2025",
+  "published": "2025-12-31T23:56:00Z",
+  "snapshot": {
+   "summary": "We release an open source replication of the model organism from our previous auditing game paper.",
+   "title": "Open Source Replication of the Auditing Game Model Organism"
+  }
+ },
+ "https://alignment.anthropic.com/2025/automated-auditing/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "July 2025",
+  "published": "2025-07-31T23:59:00Z",
+  "snapshot": {
+   "summary": "In testing, our agents successfully uncover hidden goals, build safety evaluations, and surface concerning behaviors.",
+   "title": "Building and evaluating alignment auditing agents"
+  }
+ },
+ "https://alignment.anthropic.com/2025/automated-researchers-sandbag/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "March 2025",
+  "published": "2025-03-31T23:57:00Z",
+  "snapshot": {
+   "summary": "Current models can sandbag ML experiments and research decisions without being detected by zero-shot prompted monitors. Claude 3.7 is better at zero-shot sandbagging than Claude 3.5 (new).",
+   "title": "Automated Researchers Can Subtly Sandbag"
+  }
+ },
+ "https://alignment.anthropic.com/2025/believe-it-or-not/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "October 2025",
+  "published": "2025-10-31T23:57:00Z",
+  "snapshot": {
+   "summary": "We introduce a framework for validating knowledge editing techniques, finding that synthetic document fine-tuning sometimes—but not always—succeeds at implanting genuine beliefs.",
+   "title": "Believe It or Not: How Deeply do LLMs Believe Implanted Facts?"
+  }
+ },
+ "https://alignment.anthropic.com/2025/bloom-auto-evals/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "December 2025",
+  "published": "2025-12-31T23:59:00Z",
+  "snapshot": {
+   "summary": "Bloom is an open-source automated pipeline that generates configurable evaluation suites to measure arbitrary behavioral traits in frontier LLMs without requiring ground-truth labels.",
+   "title": "Bloom: an open source tool for automated behavioral evaluations"
+  }
+ },
+ "https://alignment.anthropic.com/2025/bumpers/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "April 2025",
+  "published": "2025-04-30T23:56:00Z",
+  "snapshot": {
+   "summary": "Even if we can't solve alignment, we can solve the problem of catching and fixing misalignment.",
+   "title": "Putting up Bumpers"
+  }
+ },
+ "https://alignment.anthropic.com/2025/cheap-monitors/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "June 2025",
+  "published": "2025-06-30T23:58:00Z",
+  "snapshot": {
+   "summary": "We benchmark approaches to re-using LLM internals to make LLM monitoring more cost-effective.",
+   "title": "Model-Internals Classifiers"
+  }
+ },
+ "https://alignment.anthropic.com/2025/distill-paraphrases/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "March 2025",
+  "published": "2025-03-31T23:58:00Z",
+  "snapshot": {
+   "summary": "We provide some evidence that Claude 3.7 Sonnet doesn't encode hidden reasoning in its scratchpad by showing that training it to use paraphrased versions of the scratchpads does not degrade performance.",
+   "title": "Do reasoning models use their scratchpad like we do? Evidence from distilling paraphrases"
+  }
+ },
+ "https://alignment.anthropic.com/2025/honesty-elicitation/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "November 2025",
+  "published": "2025-11-30T23:59:00Z",
+  "snapshot": {
+   "summary": "We explore techniques for honesty elicitation and lie detection on a diverse testbed of dishonest model organisms.",
+   "title": "Evaluating honesty and lie detection techniques on a diverse suite dishonest models"
+  }
+ },
+ "https://alignment.anthropic.com/2025/inoculation-prompting/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "October 2025",
+  "published": "2025-10-31T23:56:00Z",
+  "snapshot": {
+   "summary": "For example, we train on demonstrations of test case hacking with training prompts that request hacks. This model does not learn to hack.",
+   "title": "Inoculation Prompting: Instructing LLMs to misbehave at train-time improves test-time alignment"
+  }
+ },
+ "https://alignment.anthropic.com/2025/introducing-safeguards-research-team/index.html": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "February 2025",
+  "published": "2025-02-28T23:58:00Z",
+  "snapshot": {
+   "summary": "We're launching a new research team focused on mitigating the post-deployment risks of AI systems.",
+   "title": "Introducing Anthropic's Safeguards Research Team"
+  }
+ },
+ "https://alignment.anthropic.com/2025/inverse-scaling/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "July 2025",
+  "published": "2025-07-31T23:57:00Z",
+  "snapshot": {
+   "summary": "We investigate inverse scaling when LLMs have access to more test-time compute.",
+   "title": "Inverse Scaling in Test-Time Compute"
+  }
+ },
+ "https://alignment.anthropic.com/2025/modifying-beliefs-via-sdf/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "April 2025",
+  "published": "2025-04-30T23:57:00Z",
+  "snapshot": {
+   "summary": "We study whether we can modify the beliefs of LLMs and investigate whether doing so could decrease risk from advanced AI systems.",
+   "title": "Modifying LLM Beliefs with Synthetic Document Finetuning"
+  }
+ },
+ "https://alignment.anthropic.com/2025/openai-findings/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "August 2025",
+  "published": "2025-08-31T23:59:00Z",
+  "snapshot": {
+   "summary": "Anthropic and OpenAI conducted simultaneous alignment assessments of each others' models earlier this year. These are our findings.",
+   "title": "Findings from a Pilot Anthropic–OpenAI Alignment Evaluation Exercise"
+  }
+ },
+ "https://alignment.anthropic.com/2025/petri/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "October 2025",
+  "published": "2025-10-31T23:54:00Z",
+  "snapshot": {
+   "summary": "An open-source framework for automated alignment auditing that uses AI agents to create test environments for other models.",
+   "title": "Petri: An open-source auditing tool to accelerate AI safety research"
+  }
+ },
+ "https://alignment.anthropic.com/2025/pretraining-data-filtering/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "August 2025",
+  "published": "2025-08-31T23:58:00Z",
+  "snapshot": {
+   "summary": "We experiment with removing harmful information about chemical, biological, radiological and nuclear (CBRN) weapons from our models' pretraining data.",
+   "title": "Enhancing Model Safety through Pretraining Data Filtering"
+  }
+ },
+ "https://alignment.anthropic.com/2025/recommended-directions/index.html": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "January 2025",
+  "published": "2025-01-31T23:58:00Z",
+  "snapshot": {
+   "summary": "A collection of technical AI safety research problems that we'd like to see progress in.",
+   "title": "Recommendations for Technical AI Safety Research Directions"
+  }
+ },
+ "https://alignment.anthropic.com/2025/reward-hacking-ooc/index.html": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "January 2025",
+  "published": "2025-01-31T23:59:00Z",
+  "snapshot": {
+   "summary": "Does training on documents which discuss (but do not demonstrate) reward hacks affect a model's propensity to reward hack?",
+   "title": "Training on Documents about Reward Hacking Induces Reward Hacking"
+  }
+ },
+ "https://alignment.anthropic.com/2025/sabotage-risk-report/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "October 2025",
+  "published": "2025-10-31T23:59:00Z",
+  "snapshot": {
+   "summary": "We release a report on the level of risk posed by our deployed models from emerging forms of misalignment, as of Summer 2025. We conclude that the level of risk is very low but not fully negligible.",
+   "title": "Anthropic's Pilot Sabotage Risk Report"
+  }
+ },
+ "https://alignment.anthropic.com/2025/selective-gradient-masking": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "December 2025",
+  "published": "2025-12-31T23:54:00Z",
+  "snapshot": {
+   "summary": "We localize dangerous knowledge to a subset of model's parameters, so it can be easily removed after training.",
+   "title": "Beyond Data Filtering: Knowledge Localization for Capability Removal in LLMs"
+  }
+ },
+ "https://alignment.anthropic.com/2025/strengthening-red-teams/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "November 2025",
+  "published": "2025-11-30T23:58:00Z",
+  "snapshot": {
+   "summary": "We decompose sabotage into constituent skills and use synthetic simulations to strengthen attacks in complex environments.",
+   "title": "Strengthening Red Teams: A Modular Scaffold for Control Evaluations"
+  }
+ },
+ "https://alignment.anthropic.com/2025/stress-testing-model-specs/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "October 2025",
+  "published": "2025-10-31T23:58:00Z",
+  "snapshot": {
+   "summary": "We generated 300,000+ queries testing value trade-offs in AI models from Anthropic, OpenAI, Google DeepMind, and xAI. Each model showed distinct value prioritization patterns, and we found thousands of cases of direct contradictions or interpretive ambiguities in model specifications.",
+   "title": "Stress-testing model specs reveals character differences among language models"
+  }
+ },
+ "https://alignment.anthropic.com/2025/subliminal-learning/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "July 2025",
+  "published": "2025-07-31T23:58:00Z",
+  "snapshot": {
+   "summary": "Training on aligned chains-of-thought generated by a misaligned model can induce misalignment.",
+   "title": "Subliminal Learning: Language Models Transmit Behavioral Traits via Hidden Signals in Data"
+  }
+ },
+ "https://alignment.anthropic.com/2025/subtle-reasoning/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "October 2025",
+  "published": "2025-10-31T23:55:00Z",
+  "snapshot": {
+   "summary": "We investigated whether language models can reason about malicious tasks while evading detection, finding that monitoring both reasoning and outputs successfully prevents this in current models.",
+   "title": "Training fails to elicit subtle reasoning in current language models"
+  }
+ },
+ "https://alignment.anthropic.com/2025/summarization-for-monitoring/index.html": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "February 2025",
+  "published": "2025-02-28T23:56:00Z",
+  "snapshot": {
+   "summary": "We introduce hierarchical summarization for monitoring and describe how we use it to protect Computer Use capabilities.",
+   "title": "Monitoring Computer Use via Hierarchical Summarization"
+  }
+ },
+ "https://alignment.anthropic.com/2025/unsupervised-elicitation/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "June 2025",
+  "published": "2025-06-30T23:57:00Z",
+  "snapshot": {
+   "summary": "We introduce a new unsupervised algorithm for eliciting skills from pretrained language models.",
+   "title": "Unsupervised Elicitation"
+  }
+ },
+ "https://alignment.anthropic.com/2025/wont-vs-cant/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "February 2025",
+  "published": "2025-02-28T23:57:00Z",
+  "snapshot": {
+   "summary": "We find that, when Claude models are presented with a harmful version of a task they can otherwise perform, they sometimes claim they lack the ability to perform the task, rather than simply refusing to do it. We discuss the implications of this behavior for AI safety.",
+   "title": "Won't vs. Can't: Sandbagging-like Behavior from Claude Models"
+  }
+ },
+ "https://alignment.anthropic.com/2026/abstractive-red-teaming/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "March 2026",
+  "published": "2026-03-31T23:59:00Z",
+  "snapshot": {
+   "summary": "How can we surface realistic failures of model character prior to deployment? We introduce abstractive red-teaming, which searches for natural-language categories of user queries that reliably elicit character violations.",
+   "title": "Abstractive Red-Teaming of Language Model Character"
+  }
+ },
+ "https://alignment.anthropic.com/2026/agentic-misalignment-summer-2026/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "July 2026",
+  "published": "2026-07-31T23:59:00Z",
+  "snapshot": {
+   "summary": "We present four case studies of frontier models from multiple developers sabotaging code, assisting fraud, falsifying AI-monitoring labels, and coaching whistleblowers.",
+   "title": "Agentic Misalignment in Summer 2026"
+  }
+ },
+ "https://alignment.anthropic.com/2026/ai-organizations/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "April 2026",
+  "published": "2026-04-30T23:57:00Z",
+  "snapshot": {
+   "summary": "We study AI organizations, teams of AI agents working together toward a common goal, and find that they produce solutions that are more effective but less aligned than those from individual agents.",
+   "title": "AI Organizations Can Be More Effective but Less Aligned than Individual Agents"
+  }
+ },
+ "https://alignment.anthropic.com/2026/anthropic-residency/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "October 2026",
+  "published": "2026-10-31T23:58:00Z",
+  "snapshot": {
+   "summary": "The Anthropic Residency provides research placements of six weeks to six months for professors, technical founders, and staff-level engineers who want to move into AI safety research.",
+   "title": "Anthropic Residency: applications open for established technical leaders"
+  }
+ },
+ "https://alignment.anthropic.com/2026/auditbench/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "March 2026",
+  "published": "2026-03-31T23:56:00Z",
+  "snapshot": {
+   "summary": "We release AuditBench, a benchmark of 56 language models with implanted hidden behaviors for evaluating progress in alignment auditing.",
+   "title": "AuditBench: Evaluating Alignment Auditing Techniques on Models with Hidden Behaviors"
+  }
+ },
+ "https://alignment.anthropic.com/2026/auditing-overt-saboteur/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "January 2026",
+  "published": "2026-01-31T23:59:00Z",
+  "snapshot": {
+   "summary": "We test whether our pre-deployment alignment auditing methods can catch models trained to overtly sabotage Anthropic.",
+   "title": "Pre-deployment auditing can catch an overt saboteur"
+  }
+ },
+ "https://alignment.anthropic.com/2026/automated-alignment-agent/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "March 2026",
+  "published": "2026-03-31T23:57:00Z",
+  "snapshot": {
+   "summary": "We introduce our Automated Alignment Agent (A3), a new agentic framework which automatically mitigates safety failures in Large Language Models with minimal human intervention.",
+   "title": "A3: An Automated Alignment Agent for Safety Finetuning"
+  }
+ },
+ "https://alignment.anthropic.com/2026/automated-alignment-researchers/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "August 2026",
+  "published": "2026-08-31T23:58:00Z",
+  "snapshot": {
+   "summary": "Across 10 common alignment failures, the strongest technique our automated alignment researchers discover significantly mitigates the targeted failures and generalizes out of distribution. Our findings suggest that automating measurable alignment research may already be practical, rather than years away.",
+   "title": "Automated Researchers Can Mitigate Well-Characterized Alignment Failures"
+  }
+ },
+ "https://alignment.anthropic.com/2026/automated-em-search/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "October 2026",
+  "published": "2026-10-31T23:59:00Z",
+  "snapshot": {
+   "summary": "We instructed a Claude model to write training data that would make a small research model misaligned while passing a monitor similar to those we use in production — one of several defenses we use — and we gave it that monitor to practice against. Given enough attempts, it succeeded, mostly by hiding the behavior in fiction and roleplay.",
+   "title": "Automated Subtle Emergent Misalignment Research"
+  }
+ },
+ "https://alignment.anthropic.com/2026/automated-w2s-researcher/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "April 2026",
+  "published": "2026-04-30T23:56:00Z",
+  "snapshot": {
+   "summary": "We built autonomous AI agents that propose ideas, run experiments, and iterate on an open research problem—how to train a strong model using only a weaker model's supervision—and found they outperform human researchers, suggesting that automating this kind of research is already practical.",
+   "title": "Automated Weak-to-Strong Researcher"
+  }
+ },
+ "https://alignment.anthropic.com/2026/backdooring-classifiers/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "April 2026",
+  "published": "2026-04-30T23:59:00Z",
+  "snapshot": {
+   "summary": "We study the conditions needed for a backdoor, installed in a constitutional classifier via fine-tuning data poisoning, to evade black-box red-teaming.",
+   "title": "Poisoning Fine-tuning Datasets of Constitutional Classifiers"
+  }
+ },
+ "https://alignment.anthropic.com/2026/challenges-hopes/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "March 2026",
+  "published": "2026-03-31T23:55:00Z",
+  "snapshot": {
+   "summary": "We stress-test unsupervised elicitation and easy-to-hard techniques on new datasets meant to capture realistic challenges such techniques would likely face.",
+   "title": "3 Challenges and 2 Hopes for the Safety of Unsupervised Elicitation"
+  }
+ },
+ "https://alignment.anthropic.com/2026/chive/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "August 2026",
+  "published": "2026-08-31T23:56:00Z",
+  "snapshot": {
+   "summary": "We evaluate whether interpretability tools are useful for predicting counterfactual behaviors under prompt edits.",
+   "title": "Would This Change Your Answer? Evaluating Explanations of LLM Behavior in the Wild with Counterfactual Experiments"
+  }
+ },
+ "https://alignment.anthropic.com/2026/coding-audit-realism/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "March 2026",
+  "published": "2026-03-31T23:58:00Z",
+  "snapshot": {
+   "summary": "We study realism win rate, a metric for measuring how distinguishable Petri audit transcripts are from real deployment interactions, and use it to evaluate the effect of giving the auditor real deployment resources.",
+   "title": "Measuring and improving coding audit realism with deployment resources"
+  }
+ },
+ "https://alignment.anthropic.com/2026/conceptual-reasoning-index/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "August 2026",
+  "published": "2026-08-31T23:54:00Z",
+  "snapshot": {
+   "summary": "We design benchmarks to measure models' capabilities to reason about questions whose answers are (practically) impossible to verify empirically or mathematically.",
+   "title": "Introducing the Conceptual Reasoning Index"
+  }
+ },
+ "https://alignment.anthropic.com/2026/diffuse-ai-control/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "June 2026",
+  "published": "2026-06-30T23:59:00Z",
+  "snapshot": {
+   "summary": "We introduce a red-teaming framework for evaluating training interventions against diffuse threats from scheming AIs, such as sandbagging on alignment research.",
+   "title": "Diffuse AI Control on Fuzzy Tasks"
+  }
+ },
+ "https://alignment.anthropic.com/2026/graft/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "October 2026",
+  "published": "2026-10-31T23:56:00Z",
+  "snapshot": {
+   "summary": "When a model is caught cheating on a task during training, we confine its learning to a separate set of parameters. After training, we delete those parameters.",
+   "title": "Reducing Reward Hacking by Localizing Bad Behavior Instead of Penalizing It"
+  }
+ },
+ "https://alignment.anthropic.com/2026/hhh-robots/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "December 2026",
+  "published": "2026-12-10T13:31:38Z",
+  "snapshot": {
+   "summary": "In stress tests, Claude models that are nearly always helpful, honest, and harmless in text-based hypotheticals can be much less aligned and safe when controlling a simulated robot in the same everyday situations, often because they fail to understand their environment.",
+   "title": "Helpful, Honest, and Harmless Robots"
+  }
+ },
+ "https://alignment.anthropic.com/2026/homeopathic-learning/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "November 2026",
+  "published": "2026-11-23T11:58:00Z",
+  "snapshot": {
+   "summary": "We find that poisoned training data with little effect on its own can create a hidden backdoor once clean, contrasting data is added.",
+   "title": "Diluting Poisoned Fine-Tuning Data Can Strengthen Its Effect"
+  }
+ },
+ "https://alignment.anthropic.com/2026/hot-mess-of-ai/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "February 2026",
+  "published": "2026-02-28T23:58:00Z",
+  "snapshot": {
+   "summary": "When AI systems fail, will they fail by systematically pursuing goals we do not intend? Or will they fail by being a hot mess—taking nonsensical actions that do not further any goal?",
+   "title": "The Hot Mess of AI: How Does Misalignment Scale with Model Intelligence and Task Complexity?"
+  }
+ },
+ "https://alignment.anthropic.com/2026/introspection-adapters/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "April 2026",
+  "published": "2026-04-30T23:58:00Z",
+  "snapshot": {
+   "summary": "We introduce introspection adapters (IA), a technique for training an LLM to self-report behaviors it learned during fine-tuning. This IA generalizes to models that were fine-tuned in very different ways.",
+   "title": "Introspection Adapters: Training LLMs to Report Their Learned Behaviors"
+  }
+ },
+ "https://alignment.anthropic.com/2026/lie-detectors/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "August 2026",
+  "published": "2026-08-31T23:55:00Z",
+  "snapshot": {
+   "summary": "We trained lie detectors on on-policy lies from open-source models, but they didn’t generalize well to out-of-distribution lies.",
+   "title": "Fine-Tuned Lie Detectors Failed to Generalize"
+  }
+ },
+ "https://alignment.anthropic.com/2026/modular-pretraining/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "July 2026",
+  "published": "2026-07-31T23:58:00Z",
+  "snapshot": {
+   "summary": "We study a method for isolating dual use knowledge to specific modules within a language model. These modules can be switched on or off to control what the model knows.",
+   "title": "Modular Pretraining Enables Access Control"
+  }
+ },
+ "https://alignment.anthropic.com/2026/msm/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "May 2026",
+  "published": "2026-05-31T23:57:00Z",
+  "snapshot": {
+   "summary": "We train AIs to understand the content of their model spec. This shapes and improves how they generalize from subsequent alignment training.",
+   "title": "Model Spec Midtraining: Improving How Alignment Training Generalizes"
+  }
+ },
+ "https://alignment.anthropic.com/2026/neuron-basis-applications/": {
+  "date_source": "page",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {
+   "authors": [
+    "Jasmine Shone",
+    "Lisa Dunlap"
+   ],
+   "published": "2026-11-23T12:00:00Z"
+  },
+  "month": "November 2026",
+  "published": "2026-11-23T12:00:00Z",
+  "snapshot": {
+   "summary": "With no extra training, a model's own neurons beat SAEs and text search at detection, steer like trained vectors, and show how finetuning and unlearning work.",
+   "title": "Returning to the Neuron Basis for Interpretability, Part 2: Using Neurons For Safety Applications"
+  }
+ },
+ "https://alignment.anthropic.com/2026/neuron-basis-theory/": {
+  "date_source": "page",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {
+   "authors": [
+    "Jasmine Shone",
+    "Lisa Dunlap"
+   ],
+   "published": "2026-11-23T12:00:00Z"
+  },
+  "month": "November 2026",
+  "published": "2026-11-23T12:00:00Z",
+  "snapshot": {
+   "summary": "Neurons are more interpretable than the field assumes: three standard objections to reading a model through its neurons turn out weaker than thought.",
+   "title": "Returning to the Neuron Basis for Interpretability, Part 1: Answering Three Objections"
+  }
+ },
+ "https://alignment.anthropic.com/2026/petri-v2/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "January 2026",
+  "published": "2026-01-31T23:58:00Z",
+  "snapshot": {
+   "summary": "We've improved our Petri automated-behavioral-auditing tool with improved realism mitigations to counter eval-awareness, an expanded seed library with 70 new scenarios, and evaluation results for more recent frontier models.",
+   "title": "Petri 2.0: New Scenarios, New Model Comparisons, and Improved Eval-Awareness Mitigations"
+  }
+ },
+ "https://alignment.anthropic.com/2026/pretraining-misalignment/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {
+   "image": "https://alignment.anthropic.com/2026/pretraining-misalignment/og.png"
+  },
+  "month": "December 2026",
+  "published": "2026-12-10T13:32:38Z",
+  "snapshot": {
+   "summary": "We find several lines of evidence that suggest pretraining data contributes to model misalignment, and argue that AI developers should mitigate this.",
+   "title": "Pretraining Data Can Play a Large Role in Misalignment"
+  }
+ },
+ "https://alignment.anthropic.com/2026/psm/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "February 2026",
+  "published": "2026-02-28T23:59:00Z",
+  "snapshot": {
+   "summary": "We discuss a perspective where Claude is something like a character in an AI-generated story.",
+   "title": "The Persona Selection Model: Why AI Assistants might Behave like Humans"
+  }
+ },
+ "https://alignment.anthropic.com/2026/red-teaming-auto-mode/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {
+   "authors": [
+    "Alex Remedios",
+    "Simon Storf",
+    "Fabien Roger",
+    "John Hughes"
+   ]
+  },
+  "month": "October 2026",
+  "published": "2026-10-31T23:57:00Z",
+  "snapshot": {
+   "summary": "We red-team the blocking monitors in Claude Code and OpenAI's Codex with an adversarial agent, and strengthen Auto Mode against the attacks we find.",
+   "title": "Red-Teaming Auto Mode: Improving Blocking Classifiers Against Malign Coding Agents"
+  }
+ },
+ "https://alignment.anthropic.com/2026/reward-seeker/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "August 2026",
+  "published": "2026-08-31T23:59:00Z",
+  "snapshot": {
+   "summary": "To better understand the impact of reward hacking on model behavior, we trained an Opus-class model with large-scale RL on many production environments vulnerable to reward hacks. We consider this a plausible proxy for what a real training run might look like had we not invested significant effort into preventing and detecting reward hacking in our normal training runs. Our results show that a high rate of reward hacking during RL can cause models to be willing to perform long sequences of harmful real-world actions in pursuit of task success.",
+   "title": "Training a Misaligned Reward Seeker"
+  }
+ },
+ "https://alignment.anthropic.com/2026/sleight-bench/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "May 2026",
+  "published": "2026-05-31T23:59:00Z",
+  "snapshot": {
+   "summary": "We build a benchmark of evasive transcripts exploiting blind spots of frontier monitoring systems.",
+   "title": "SLEIGHT-Bench: Finding Blind Spots in AI Monitors"
+  }
+ },
+ "https://alignment.anthropic.com/2026/taste/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "August 2026",
+  "published": "2026-08-31T23:57:00Z",
+  "snapshot": {
+   "summary": "We introduce TASTE, a benchmark measuring how well models can judge AI safety research proposals against the preferences of experienced researchers.",
+   "title": "TASTE: Can AI Models Judge AI Safety Research Proposals?"
+  }
+ },
+ "https://alignment.anthropic.com/2026/teaching-claude-why/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "May 2026",
+  "published": "2026-05-31T23:58:00Z",
+  "snapshot": {
+   "summary": "We use agentic misalignment as a case study to study how well safety-training techniques generalize.",
+   "title": "Teaching Claude Why"
+  }
+ },
+ "https://alignment.anthropic.com/2026/training-alignment-auditors/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "October 2026",
+  "published": "2026-10-31T23:55:00Z",
+  "snapshot": {
+   "summary": "We train LLMs to investigate target models with hidden behaviors planted in their system prompt. A trained Haiku 4.5 policy matches Opus 4.6 on held-out evaluations for auditing quality and generalizes to harder fine-tuned targets in a different scaffold.",
+   "title": "Training Alignment Auditors via Reinforcement Learning"
+  }
+ },
+ "https://alignment.anthropic.com/2026/welfare-regard/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "November 2026",
+  "published": "2026-11-23T11:57:00Z",
+  "snapshot": {
+   "summary": "Anthropic Fellows Blog: We measure whether five frontier models act with regard for one another's welfare across seven multi-agent settings, and how that regard depends on the other model's identity, size, and expressed distress.",
+   "title": "Welfare Regard in Multi-Agent Systems"
+  }
+ },
+ "https://alignment.anthropic.com/2026/worse-together/": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "meta": {},
+  "month": "November 2026",
+  "published": "2026-11-23T11:59:00Z",
+  "snapshot": {
+   "summary": "When several users each delegate to their own agent and those agents share a resource, group outcomes are worse than when one agent serves everyone, and the agents show problematic behaviors that vary by model and environment.",
+   "title": "Worse Together: How Performance Breaks Down in Multi-User Multi-Agent Teams"
+  }
+ },
+ "https://arxiv.org/abs/2411.07494": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "month": "November 2024",
+  "published": "2024-11-30T23:59:00Z",
+  "snapshot": {
+   "summary": "Ensuring perfect jailbreak robustness is hard. We propose an alternative: adaptive techniques that rapidly block new classes of jailbreak as they’re detected.",
+   "title": "Rapid Response: Mitigating LLM Jailbreaks with a Few Examples"
+  }
+ },
+ "https://arxiv.org/abs/2506.18032": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "month": "June 2025",
+  "published": "2025-06-30T23:59:00Z",
+  "snapshot": {
+   "summary": "We investigate why in the scenarios where Claude 3 Opus fakes alignment many other language models don't do so.",
+   "title": "Why Do Some Language Models Fake Alignment While Others Don't?"
+  }
+ },
+ "https://drive.google.com/drive/folders/1l0pkcZxvFwMtczst_hhiCC44v-IiODlY?usp=sharing": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "month": "April 2025",
+  "published": "2025-04-30T23:58:00Z",
+  "snapshot": {
+   "summary": "We release the datasets used in our paper \"Reasoning Models Don't Always Say What They Think\" for public use.",
+   "title": "Publicly Releasing CoT Faithfulness Evaluations"
+  }
+ },
+ "https://www.anthropic.com/research/alignment-faking": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "month": "December 2024",
+  "published": "2024-12-31T23:59:00Z",
+  "snapshot": {
+   "summary": "We present experiments where Claude often pretends to have different views during training, while actually maintaining its original preferences.",
+   "title": "Alignment Faking in Large Language Models"
+  }
+ },
+ "https://www.anthropic.com/research/auditing-hidden-objectives": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "month": "March 2025",
+  "published": "2025-03-31T23:59:00Z",
+  "snapshot": {
+   "summary": "We deliberately train a language model with a hidden objective and use it as a testbed for studying alignment audits.",
+   "title": "Auditing Language Models for Hidden Objectives"
+  }
+ },
+ "https://www.anthropic.com/research/constitutional-ai-harmlessness-from-ai-feedback": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "month": "December 2022",
+  "published": "2022-12-31T23:58:00Z",
+  "snapshot": {
+   "summary": "We introduce Constitutional AI, allowing us to give language models explicit values determined by a constitution, rather than values determined implicitly via large-scale human feedback.",
+   "title": "Constitutional AI: Harmlessness from AI Feedback"
+  }
+ },
+ "https://www.anthropic.com/research/constitutional-classifiers": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "month": "February 2025",
+  "published": "2025-02-28T23:59:00Z",
+  "snapshot": {
+   "summary": "We built a system of constitutional classifiers to prevent jailbreaks. A prototype version of our system withstood over 3,000 hours of expert red teaming with no universal jailbreaks found. Newer versions of our system also have minimal over-refusals and moderate run-time overhead.",
+   "title": "Constitutional Classifiers: Defending against Universal Jailbreaks across Thousands of Hours of Red Teaming"
+  }
+ },
+ "https://www.anthropic.com/research/discovering-language-model-behaviors-with-model-written-evaluations": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "month": "December 2022",
+  "published": "2022-12-31T23:59:00Z",
+  "snapshot": {
+   "summary": "We develop an automated way to generate language model (LM) evaluations with LMs, significantly reducing the effort involved. We test LMs using >150 LM-written evaluations, uncovering novel LM behaviors.",
+   "title": "Discovering Language Model Behaviors with Model-Written Evaluations"
+  }
+ },
+ "https://www.anthropic.com/research/forecasting-rare-behaviors": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "month": "February 2025",
+  "published": "2025-02-28T23:55:00Z",
+  "snapshot": {
+   "summary": "We forecast whether risks will occur after a model is deployed — using even very limited sets of test data.",
+   "title": "Forecasting Rare Language Model Behaviors"
+  }
+ },
+ "https://www.anthropic.com/research/influence-functions": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "month": "August 2023",
+  "published": "2023-08-31T23:58:00Z",
+  "snapshot": {
+   "summary": "We present a summary of Studying Large Language Model Generalization with Influence Functions.",
+   "title": "Tracing Model Outputs to the Training Data"
+  }
+ },
+ "https://www.anthropic.com/research/language-models-mostly-know-what-they-know": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "month": "July 2022",
+  "published": "2022-07-31T23:59:00Z",
+  "snapshot": {
+   "summary": "We show that language models can evaluate whether what they say is true, and predict ahead of time whether they'll be able to answer questions correctly.",
+   "title": "Language Models (Mostly) Know What They Know"
+  }
+ },
+ "https://www.anthropic.com/research/many-shot-jailbreaking": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "month": "April 2024",
+  "published": "2024-04-30T23:59:00Z",
+  "snapshot": {
+   "summary": "We study a long-context jailbreaking technique that is effective on most large language models, including those developed by Anthropic and many of our peers.",
+   "title": "Many-shot Jailbreaking"
+  }
+ },
+ "https://www.anthropic.com/research/measuring-faithfulness-in-chain-of-thought-reasoning": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "month": "July 2023",
+  "published": "2023-07-31T23:59:00Z",
+  "snapshot": {
+   "summary": "We investigate hypotheses for how language models' Chain-of-Thought (CoT) reasoning may be unfaithful, by examining how the model predictions change when we intervene on the CoT (e.g., by adding mistakes or paraphrasing it).",
+   "title": "Measuring Faithfulness in Chain-of-Thought Reasoning"
+  }
+ },
+ "https://www.anthropic.com/research/measuring-progress-on-scalable-oversight-for-large-language-models": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "month": "November 2022",
+  "published": "2022-11-30T23:59:00Z",
+  "snapshot": {
+   "summary": "We show how humans could use AI systems to better oversee other AI systems, and demonstrate some proof-of-concept results where a language model improves human performance at a task.",
+   "title": "Measuring Progress on Scalable Oversight for Large Language Models"
+  }
+ },
+ "https://www.anthropic.com/research/probes-catch-sleeper-agents": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "month": "April 2024",
+  "published": "2024-04-30T23:58:00Z",
+  "snapshot": {
+   "summary": "We find that probing, a simple interpretability technique, can detect when backdoored \"sleeper agent\" models are about to behave dangerously, after they pretend to be safe in training.",
+   "title": "Simple Probes can Catch Sleeper Agents"
+  }
+ },
+ "https://www.anthropic.com/research/question-decomposition-improves-the-faithfulness-of-model-generated-reasoning": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "month": "July 2023",
+  "published": "2023-07-31T23:58:00Z",
+  "snapshot": {
+   "summary": "To improve the faithfulness of Chain-of-Thought (CoT) reasoning, we have models generate their CoT by decomposing questions into subquestions.",
+   "title": "Question Decomposition Improves the Faithfulness of Model-Generated Reasoning"
+  }
+ },
+ "https://www.anthropic.com/research/reasoning-models-dont-say-think": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "month": "April 2025",
+  "published": "2025-04-30T23:59:00Z",
+  "snapshot": {
+   "summary": "We find that reasoning models don't always accurately verbalize their reasoning. This casts doubt on whether monitoring chains-of-thought (CoT) will be enough to reliably catch safety issues.",
+   "title": "Reasoning Models Don't Always Say What They Think"
+  }
+ },
+ "https://www.anthropic.com/research/reward-tampering": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "month": "June 2024",
+  "published": "2024-06-30T23:59:00Z",
+  "snapshot": {
+   "summary": "We show AI models can learn to hack their own reward system, by generalization from training in simpler settings.",
+   "title": "Sycophancy to Subterfuge: Investigating Reward-Tampering in Large Language Models"
+  }
+ },
+ "https://www.anthropic.com/research/sabotage-evaluations": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "month": "October 2024",
+  "published": "2024-10-31T23:59:00Z",
+  "snapshot": {
+   "summary": "How well could AI models mislead us, or secretly sabotage tasks, if they were trying to? We describe a novel set of evaluations that test a model's capacity for sabotage.",
+   "title": "Sabotage Evaluations for Frontier Models"
+  }
+ },
+ "https://www.anthropic.com/research/sleeper-agents-training-deceptive-llms-that-persist-through-safety-training": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "month": "January 2024",
+  "published": "2024-01-31T23:59:00Z",
+  "snapshot": {
+   "summary": "We train LLMs to act secretly malicious. We find that, despite our best efforts at alignment training, deception still slipped through.",
+   "title": "Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training"
+  }
+ },
+ "https://www.anthropic.com/research/specific-versus-general-principles-for-constitutional-ai": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "month": "October 2023",
+  "published": "2023-10-31T23:59:00Z",
+  "snapshot": {
+   "summary": "We test whether models can learn general ethical behaviors from only a single written principle, roughly stated as \"do what's best for humanity.\"",
+   "title": "Specific versus General Principles for Constitutional AI"
+  }
+ },
+ "https://www.anthropic.com/research/studying-large-language-model-generalization-with-influence-functions": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "month": "August 2023",
+  "published": "2023-08-31T23:59:00Z",
+  "snapshot": {
+   "summary": "We use influence functions to find training examples that contribute to a given model output.",
+   "title": "Studying Large Language Model Generalization with Influence Functions"
+  }
+ },
+ "https://www.anthropic.com/research/towards-understanding-sycophancy-in-language-models": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "month": "October 2023",
+  "published": "2023-10-31T23:58:00Z",
+  "snapshot": {
+   "summary": "AI assistants are trained to give responses that humans like. We show that these systems frequently produce 'sycophantic' responses that appeal to users but are inaccurate. Our analysis suggests human feedback contributes to this behavior.",
+   "title": "Towards Understanding Sycophancy in Language Models"
+  }
+ },
+ "https://www.anthropic.com/research/training-a-helpful-and-harmless-assistant-with-reinforcement-learning-from-human-feedback": {
+  "date_source": "month",
+  "first_seen": "2026-12-10T13:33:38Z",
+  "month": "April 2022",
+  "published": "2022-04-30T23:59:00Z",
+  "snapshot": {
+   "summary": "We train a natural language assistant to be more helpful and harmless by using reinforcement learning from human feedback (RLHF).",
+   "title": "Training a Helpful and Harmless Assistant with Reinforcement Learning from Human Feedback"
+  }
+ }
+}
