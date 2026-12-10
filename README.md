@@ -25,7 +25,8 @@ GitHub Actions 每小时运行一次 [`scripts/build_feed.py`](scripts/build_fee
 
 ## 注意
 
-- GitHub 会在公开仓库连续 60 天没有活动后暂停定时任务，届时会发邮件提醒；在 Actions 页面点一下重新启用即可。
+- GitHub 会在公开仓库连续 60 天没有活动后暂停定时任务。workflow 每次运行都会通过 API 重新启用自己（Keepalive 步骤），避免被暂停。
+- 本仓库使用 SHA-256 对象格式，`actions/checkout` 不支持，因此 workflow 里用 `git clone` 检出。
 - 本源只包含标题、摘要、作者和链接，正文请在原网站阅读。内容版权归 Anthropic 及原作者所有，本项目与 Anthropic 无关。
 
 本地运行：
