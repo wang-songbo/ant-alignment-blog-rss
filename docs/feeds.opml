@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>Anthropic research feeds</title>
+  </head>
+  <body>
+    <outline text="Anthropic" title="Anthropic">
+      <outline type="rss" text="Alignment Science Blog (unofficial)" title="Alignment Science Blog (unofficial)"
+               xmlUrl="https://wang-songbo.github.io/ant-alignment-blog-rss/feed.xml"
+               htmlUrl="https://alignment.anthropic.com/"/>
+      <outline type="rss" text="Transformer Circuits Thread" title="Transformer Circuits Thread"
+               xmlUrl="https://transformer-circuits.pub/feed.xml"
+               htmlUrl="https://transformer-circuits.pub/"/>
+    </outline>
+  </body>
+</opml>
