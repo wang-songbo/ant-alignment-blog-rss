@@ -1,0 +1,7 @@
+feed.xml 404
+rss.xml 404
+atom.xml 404
+index.xml 404
+sitemap.xml 404
+robots.txt 200
+llms.txt 404

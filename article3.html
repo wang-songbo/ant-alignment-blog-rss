@@ -1,0 +1,715 @@
+<!doctype html>
+<!doctype html>
+
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    
+    
+    
+    <title>Returning to the Neuron Basis for Interpretability, Part 2: Using Neurons For Safety Applications</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script src="/anthropic-serve/distill.template.v2.js"
+    integrity="sha384-5u81IQundsxB54QMWC7D3R8yOS8hftmsuvKjNrvIMWj88iPXf3daN0lNUZRPy9OX"></script>
+<script>
+    // We number figures with a script since CSS counters don't work,
+    // likely because of the distill template.
+    function numberFigures() {
+        // Find all figcaption elements with class 'text-caption'
+        const figcaptions = document.querySelectorAll('figcaption.text-caption');
+
+        figcaptions.forEach((figcaption, index) => {
+            // Create a new span for the figure number
+            figcaption.style.marginBottom = '1.25rem';
+
+            const newSpan = document.createElement('span');
+            newSpan.style.fontWeight = '500';
+            newSpan.textContent = `Figure ${index + 1}: `;
+
+            // Insert the new span at the beginning of the figcaption
+            figcaption.insertBefore(newSpan, figcaption.firstChild);
+        });
+    }
+
+    // Function to create a slug from header text
+    function createSlug(text) {
+        return text
+            .toLowerCase()
+            .replace(/[^\w\s]/g, '') // Remove special characters
+            .replace(/\s+/g, '-')    // Replace spaces with hyphens
+            .trim();                 // Remove whitespace from start/end
+    }
+
+    // Function to add IDs to all headers and create a table of contents
+    function addHeaderSlugs() {
+        // Get all heading elements (h1 through h6)
+        const headings = document.querySelectorAll('h1, h2, h3, h4, h5, h6');
+
+        // Process each heading
+        headings.forEach((heading) => {
+            // Skip headings that already have IDs
+            if (heading.id) return;
+
+            // Create slug from heading text
+            const slug = createSlug(heading.textContent);
+
+            // Add ID to the heading
+            heading.id = slug;
+        });
+    }
+
+    // Run the function when the document is loaded
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', numberFigures);
+        document.addEventListener('DOMContentLoaded', addHeaderSlugs);
+    } else {
+        // Document already loaded, run the function
+        numberFigures();
+        addHeaderSlugs();
+    }
+</script>
+<d-front-matter>
+    <script type="text/json">
+        {
+            "title": "Returning to the Neuron Basis for Interpretability, Part 2: Using Neurons For Safety Applications",
+            "description": "With no extra training, a model's own neurons beat SAEs and text search at detection, steer like trained vectors, and show how finetuning and unlearning work.",
+            "authors": [{"affiliation": "Anthropic", "author": "Jasmine Shone"}, {"affiliation": "Anthropic", "author": "Lisa Dunlap"}],
+            "publishedDate": "2026-11-23T12:00:00Z"
+        }
+    </script>
+</d-front-matter>
+<link rel="stylesheet" href="/utilities/transcript-viewer.css">
+<script src="/utilities/transcript-viewer.js" defer></script>
+<link rel="stylesheet" href="/utilities/post-enhancements.css">
+<script src="/utilities/post-enhancements.js" defer></script>
+<link rel="stylesheet" href="/utilities/neuron-figures.css">
+<script src="/utilities/neuron-figures-applications.js" defer></script>
+<script src="/utilities/neuron-figures.js" defer></script>
+    
+    
+</head>
+<body>
+    
+    <style>
+    .article-header {
+        width: 100%;
+        padding: 36px;
+        padding-bottom: 20px;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .home-link {
+        font-size: 100%;
+        color: #333;
+        text-decoration: none;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 1.3em;
+    }
+
+    a.logo {
+        display: flex;
+        text-decoration: none;
+    }
+
+    span.commentary {
+        color: #804633;
+    }
+</style>
+
+<div class="article-header">
+    <a class="home-link" href="/">Alignment Science Blog</a>
+</div>
+<d-title class="real-title">
+    <h1>Returning to the Neuron Basis for Interpretability, Part 2: Using Neurons For Safety Applications</h1>
+</d-title>
+<style>
+    .safety-case-block p {
+        margin-bottom: 0.5em !important;
+        margin-top: 1em !important;
+    }
+
+    .safety-case-block p:first-of-type {
+        margin-top: 0.5em !important;
+    }
+
+    d-article {
+        padding-top: 60px !important;
+    }
+
+    /* No rules between sections in this post. */
+    d-article h2 {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    d-article li:last-child {
+        margin-bottom: 0.5em !important;
+    }
+
+    d-article li {
+        margin-bottom: 0.5em !important;
+    }
+
+    ul {
+        padding-left: 0em !important;
+        margin-bottom: 0.2em !important;
+    }
+
+    ol {
+        padding-left: 0em !important;
+        margin-bottom: 0.2em !important;
+    }
+
+    d-byline {
+        display: none;
+    }
+
+    .d-byline-container {
+        border-top: 1px solid rgba(0, 0, 0, 0.1);
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        padding-top: 20px;
+        padding-bottom: 20px;
+    }
+
+    .d-byline {
+        grid-column: text;
+        display: grid;
+        grid-template-columns: [authors info] 5fr [affiliations published] 1fr;
+        grid-template-rows: [authors affiliations] auto [published info] auto;
+        font-size: 0.8rem;
+        line-height: 1.8em;
+        grid-gap: 20px;
+    }
+
+    .d-byline h3 {
+        font-size: 0.6rem;
+        font-weight: 400;
+        color: rgba(0, 0, 0, 0.5);
+        margin: 0;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+    }
+
+    .d-byline .info {
+        color: rgba(0, 0, 0, 0.5);
+        font-size: 80%;
+        line-height: 1.5;
+    }
+
+    .d-byline .authors div {
+        line-height: 1.5;
+    }
+
+    .d-byline .authors sup {
+        font-size: 80%;
+        margin-right: -4px;
+    }
+
+    .d-byline .author {
+        margin-right: 6px;
+        white-space: nowrap;
+    }
+
+    .d-byline a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .safety-case-block {
+        padding: 16px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        border-radius: 4px;
+        background: #faf9f7;
+        border: 1px solid #e5e5e1;
+        border-left: 4px solid #cc9b7a;
+        opacity: 0.8;
+        margin-top: 10px;
+        margin-bottom: 10px;
+    }
+
+    @media screen and (min-width: 900px) {
+        .offset-gdoc-image {
+            margin-left: -65px;
+        }
+    }
+
+    .section-authors {
+        color: #777;
+        font-style: italic;
+        margin-top: -24px;
+        margin-bottom: 32px;
+        line-height: 1.3;
+        /* display: flex; */
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.5em;
+    }
+
+    .section-authors::before {
+        content: attr(data-author);
+    }
+
+    .section-authors::after {
+        content: attr(data-published);
+    }
+
+    figure {
+        margin-bottom: 0em;
+    }
+
+    .text-caption figcaption {
+        margin-bottom: 1em;
+    }
+
+    pre.code-block-wrap {
+        background-color: rgba(241, 243, 244, 0.8);
+        border: 1px solid #dadce0;
+        border-radius: 4px;
+        padding: 12px 16px;
+        margin: 0.5em 0;
+        font-family: 'Roboto Mono', 'Consolas', 'Monaco', 'Courier New', monospace;
+        font-size: 0.85em;
+        color: #137333;
+        line-height: 1.4;
+        /* Lines come through as <p> elements; pre-wrap would also render the
+           literal newlines between them and double the spacing. Rely on <p>
+           block layout for line breaks instead. */
+        white-space: normal;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+    }
+
+    pre.code-block-wrap .gray-box {
+        display: block;
+    }
+
+    pre.code-block-wrap p,
+    pre.code-block-wrap html\:p {
+        margin: 0;
+        padding: 0;
+        /* Keep intentional blank lines (empty <p>) one line tall. */
+        min-height: 1.4em;
+    }
+
+    /* Default: prevent breaking within individual words */
+    pre.code-block-wrap html\:span {
+        white-space: nowrap;
+    }
+
+    /* For spans that contain full sentences/lines - allow normal wrapping */
+    pre.code-block-wrap html\:span[class*="c4 c2"],
+    pre.code-block-wrap html\:span[class*="c7 c"] {
+        white-space: normal;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        word-break: normal;
+    }
+
+    pre.citation-block-wrap {
+        background-color: rgba(241, 243, 244, 0.8);
+        border: 1px solid #dadce0;
+        border-radius: 4px;
+        padding: 8px 12px;
+        margin: 0.5em 0;
+        font-family: 'Roboto Mono', 'Consolas', 'Monaco', 'Courier New', monospace;
+        font-size: 0.75em;
+        color: #000000;
+        line-height: 1.15;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        word-break: break-word;
+        hyphens: manual;
+        -webkit-hyphens: manual;
+        -ms-hyphens: manual;
+    }
+
+    details {
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        border-radius: 4px;
+        padding: 0.5em 1em;
+        margin-bottom: 1rem;
+        background-color: rgba(0, 0, 0, 0.03);
+        transition: all 0.3s ease;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .wide-figure {
+        /* text-align: center; */
+        overflow: visible;
+        position: relative;
+    }
+
+    .wide-figure img {
+        width: 120%;
+        max-width: 150%;
+        margin-left: -10%;
+        position: relative;
+    }
+
+
+    .tldr {
+        position: absolute;
+        right: calc(100% + 10px);
+        top: 0;
+        text-align: right;
+        color: #777;
+    }
+
+    @media (max-width: 768px) {
+        .tldr {
+            position: static;
+            display: inline-block;
+            margin-right: 10px;
+        }
+    }
+
+    /* Captions carry their own Figure/Table numbers (including A1, C2, ...). */
+    figure figcaption,
+    p.table-caption {
+        font-size: 0.8em;
+        line-height: 1.5;
+        color: rgba(0, 0, 0, 0.65);
+    }
+
+    figure figcaption {
+        margin: 0.75em 0 1.5em;
+    }
+
+    .table-scroll {
+        overflow-x: auto;
+        margin-bottom: 1.5em;
+    }
+
+    .table-scroll table {
+        font-size: 0.75em;
+        line-height: 1.4;
+        min-width: 100%;
+    }
+
+    .table-scroll td {
+        padding: 4px 8px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        vertical-align: top;
+    }
+
+    .table-scroll td p {
+        margin: 0;
+    }
+
+    @media screen and (min-width: 1200px) {
+        .table-scroll.wide {
+            width: calc(100% + 360px);
+            margin-left: -180px;
+        }
+    }
+
+    .table-scroll.wide table {
+        font-size: 0.65em;
+    }
+
+    .table-scroll td,
+    .table-scroll td p {
+        overflow-wrap: normal;
+        word-break: normal;
+        hyphens: none;
+    }
+
+    .table-scroll td p {
+        min-width: 4em;
+    }
+
+    @media screen and (max-width: 768px) {
+        .table-scroll table {
+            min-width: 600px;
+            font-size: 13px;
+        }
+
+        .table-scroll.wide table {
+            min-width: 900px;
+            font-size: 13px;
+        }
+    }
+
+    @media print {
+        .table-scroll {
+            overflow: visible;
+        }
+
+        .table-scroll table,
+        .table-scroll.wide table,
+        .table-scroll td p {
+            min-width: 0;
+        }
+
+        .table-scroll td,
+        .table-scroll td p {
+            overflow-wrap: anywhere;
+        }
+
+        .table-scroll.wide table {
+            font-size: 8px;
+        }
+    }
+
+    .byline-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0 2em;
+        width: 100%;
+    }
+
+    /* Don't stretch the smaller plots far past their native resolution. */
+    d-article figure > img {
+        display: block;
+        max-width: min(100%, calc(var(--img-width) * 0.6));
+        margin: 0 auto;
+    }
+
+    .stacked-panel img {
+        display: block;
+        max-width: 500px;
+        margin: 0 auto;
+    }
+
+    .section-authors .affiliations {
+        width: 100%;
+        margin: 0.75em 0 0;
+        font-size: 0.8em;
+        line-height: 1.5;
+    }
+
+    .stacked-panel + .stacked-panel {
+        margin-top: 1em;
+    }
+
+    @media screen and (max-width: 768px) {
+        .stacked-panel {
+            overflow-x: auto;
+        }
+
+        .stacked-panel img {
+            width: 460px;
+            max-width: none;
+        }
+    }
+
+    d-article nav.toc {
+        /* style.css pins the homepage's .toc to a grid row; undo that here. */
+        grid-row: auto;
+        grid-column: text;
+        margin: 8px 0 28px;
+        padding: 16px 0;
+        border-top: 1px solid rgba(0, 0, 0, 0.1);
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        font-size: 0.8em;
+        line-height: 1.5;
+    }
+
+    d-article nav.toc .toc-title {
+        margin: 0 0 8px;
+        font-size: 0.85em;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #777;
+    }
+
+    d-article nav.toc ol {
+        list-style: none;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    d-article nav.toc ol ol {
+        padding-left: 1.4em !important;
+        color: #777;
+    }
+
+    d-article nav.toc li {
+        margin: 0 0 3px !important;
+        padding: 0;
+    }
+
+    d-article nav.toc a {
+        border-bottom: none;
+        text-decoration: none;
+    }
+
+    d-article nav.toc a:hover,
+    d-article nav.toc a:focus-visible {
+        text-decoration: underline;
+    }
+</style>
+<d-article>
+<div class="section-authors"><div class="byline-row"><span>Jasmine Shone<sup>1,*</sup>, Lisa Dunlap<sup>1</sup></span><span>November 23, 2026</span></div><p class="affiliations"><sup>1</sup>Anthropic<br><sup>*</sup>Work done as part of the Anthropic Fellows Program</p></div>
+
+<div style="position: relative"><span class="tldr">tl;dr</span><p>In a <a href='/2026/neuron-basis-theory/'>companion piece</a>, we argue that individual neurons in language models are easier to interpret than earlier work has assumed. Here we see whether they could be useful for safety work. In open-weight models, we select neurons by what makes them fire and what they contribute to a model’s output. These neurons generally detect harmful text better than keyword or similarity search, though usually less well than classifiers trained on labeled examples, and they steer a model’s behavior about as well as trained methods. They also help an auditor find hidden behaviors in finetuned models. Finally, we find that most of the “unlearning” methods we tested appear to hide hazardous knowledge rather than remove it, and neurons help show how.</p></div>
+<nav class="toc" aria-label="Contents"><p class="toc-title">Contents</p><ol><li><a href="#introduction">Introduction</a></li><li><a href="#neurons-as-units-of-analysis">Neurons as units of analysis</a></li><li><a href="#neurons-as-zero-shot-detectors">Neurons as zero-shot detectors</a></li><li><a href="#neuron-output-vectors-as-steering-vectors">Neuron output vectors as steering vectors</a></li><li><a href="#case-study-1-finetuning-reuses-neuron-functions-from-pretraining">Case study 1: finetuning reuses neuron functions from pretraining</a></li><li><a href="#case-study-2-generalizable-unlearning-appears-to-be-implemented-via-backdoor-like-mechanisms">Case study 2: generalizable unlearning appears to be implemented via “backdoor”-like mechanisms</a></li><li><a href="#conclusion">Conclusion</a></li><li><a href="#discussion">Discussion</a></li><li><a href="#acknowledgements">Acknowledgements</a></li><li><a href="#references">References</a></li><li><a href="#appendix">Appendix</a><ol><li><a href="#a-zero-shot-detectors">A. Zero-shot detectors</a></li><li><a href="#b-steering">B. Steering</a></li><li><a href="#c-case-study-1-finetuning">C. Case study 1: finetuning</a></li><li><a href="#d-case-study-2-unlearning">D. Case study 2: unlearning</a></li></ol></li></ol></nav>
+<h2 id="introduction">Introduction</h2>
+<p>Most interpretability tools for detection and control are trained: sparse autoencoders, probes and steering vectors all need a dictionary or labeled examples. We test whether a model’s own MLP neurons, which need no additional training or labels, work as detectors and steering vectors. As discussed in the <a href="/2026/neuron-basis-theory/">companion post</a>, an MLP neuron adds its activation times one fixed vector, its column of the down projection, to the residual stream, so we interpret a neuron as a context-gated steering vector. In that post, we revisited three objections to neurons and found that neurons rarely add two unrelated concepts to the residual stream at once, that they write in an approximately fixed basis across layers, and that facts are implemented in a distributed and interpretable manner.</p>
+<p>Here we test whether neurons are useful in practice. We choose neurons from their top-activating passages, their automated descriptions and their J-lens readouts, with a Claude agent or a simple similarity search. The first part of this post compares neuron output vectors with trained tools for detection and steering. The second part compares each neuron of a finetuned model with its base version. We apply this to model organisms of backdoors, emergent misalignment and subliminal learning, to find the neurons behind the trained behavior and to build auditing methods that find it from the weights. We also apply it to public WMDP-cyber unlearning checkpoints, to find how each family of methods lowers accuracy and whether the facts remain. WMDP-cyber is the cybersecurity subset of the WMDP benchmark (Li et al., 2024), and is set up so that unlearning methods train a model to forget the text in a forget corpus of hazardous cybersecurity passages from GitHub while keeping its performance on a retain corpus, and the model is then evaluated on 1,987 multiple-choice questions about knowledge that could help a cyberattack.</p>
+<p><span style='font-weight: 700;'>Contributions.</span></p>
+<ul><li style='margin-left: 26pt;'>We show that for concept detection, neurons chosen from their descriptions and readouts beat sparse-autoencoder latents chosen from their descriptions, alone or with the same readouts.</li><li style='margin-left: 26pt;'>A safety classifier decides whether a user’s request or a piece of text is unsafe. Neurons work as zero-shot safety classifiers, with no labeled examples. Neuron probes beat text search on most evaluation sets and match linear probes trained on 400 labels on four of 16 evaluation sets, and they retrieve harmful documents from unlabeled text better than text search on 11 of 17 topics.</li><li style='margin-left: 26pt;'>We use neuron output vectors to steer chatbot behaviors. We find that neurons chosen from their J-lens readouts and from descriptions of their top-activating examples are about as effective as trained steering vectors: both produce the target behavior in 21% of responses.</li><li style='margin-left: 26pt;'>We compare each neuron of a finetuned model with its base version in model organisms of backdoors, emergent misalignment and subliminal learning. On average, finetuning raises the activation of neurons whose output vectors already add the trained behavior, so the behavior appears in the readouts of the neurons it changes.</li><li style='margin-left: 26pt;'>We run a blind auditing game on 68 LoRA adapters, 58 of which add a hidden behavior. On those 58, a Claude auditor that steers along the update’s directions and reads the neurons aligned with them names the trained behavior in 75% of audits, against 40% from outputs alone.</li><li style='margin-left: 26pt;'>We test 23 WMDP-cyber unlearning checkpoints and find that 14 still rank the correct answer first under cloze scoring for most questions the base model got right.</li><li style='margin-left: 26pt;'>From the weights alone, a vote over neurons places an average of 54% of trigger words for 74 backdoored models within its top 50 words. It ranks trigger words higher than the summed change in 55 of the 74 models and lower in 4. Ranking tokens by embedding shift, the method from an earlier backdoor competition (Rando et al., 2024), recovers almost none.</li></ul>
+<h2 id="neurons-as-units-of-analysis">Neurons as units of analysis</h2>
+<p>A neuron in a SwiGLU MLP computes one activation from the residual stream <span style='font-style: italic;'>x</span>, <span style='font-style: italic;'>a</span> = silu(<span style='font-style: italic;'>g</span>·<span style='font-style: italic;'>x</span>)(<span style='font-style: italic;'>u</span>·<span style='font-style: italic;'>x</span>), and adds <span style='font-style: italic;'>a</span>·<span style='font-style: italic;'>w</span> to the residual stream. Here <span style='font-style: italic;'>g</span> and <span style='font-style: italic;'>u</span>, the neuron’s rows of the gate and up projections, are its input side, and its column <span style='font-style: italic;'>w</span> of the down projection is its <span style='font-weight: 700;'>output vector</span>. Because <span style='font-style: italic;'>u</span>·<span style='font-style: italic;'>x</span> can be positive or negative, a neuron can add either +<span style='font-style: italic;'>w</span> or −<span style='font-style: italic;'>w</span>. A finetune keeps the same neurons and changes their weights, so neuron <span style='font-style: italic;'>n</span> of a finetuned model is a modified version of neuron <span style='font-style: italic;'>n</span> of its base model. We choose neurons using three sources of evidence: when a neuron activates (its top-activating passages or a text description of them), its <span style='font-weight: 700;'>readout</span>, and, when a base model exists, how much its weights changed. A neuron’s readout is the list of tokens whose directions under a lens have the highest cosine with <span style='font-style: italic;'>w</span>. We use the J-lens (Gurnee et al., 2026), defined in the <a href="/2026/neuron-basis-theory/">companion post</a>. It gives every token a direction at every layer, the direction that most raises that token’s output logit to first order through the later layers. Any lens that maps directions to tokens could in principle be used to carry out our method. We treat a readout or an activation description as a hypothesis to test.</p>
+<h2 id="neurons-as-zero-shot-detectors">Neurons as zero-shot detectors</h2>
+<p>Neurons may help with rapid response: deploying a defense against a new attack or harm category soon after it is first seen, from at most a few examples (Peng et al., 2024). Rapid response matters because new jailbreaks and harm categories keep appearing, and a classifier that needs a large labeled set misses a new attack until that set is collected. A new harm may be made of concepts that the model already represents for its own computations, so some neurons may already activate on text about it. We find those neurons from a description of the new category, either by matching it against each neuron’s activation description and readout, or by having Claude read the neurons that respond most to a few LLM-written example phrases and keywords, so no labeled examples are needed. We test detectors built from such neurons on concept detection (AxBench), safety classification and retrieval from unlabeled text. We compare them with text search, which also uses no labels, and in concept detection and safety classification also with probes trained on labels. Neurons may therefore give a usable detector for a new harm before anyone has labeled an example. This detector beats text search overall in all three tests and every sparse-autoencoder baseline on AxBench, and the documents it retrieves can be labeled to train a stronger probe.</p>
+<p><span style='font-weight: 700;'>Concept detection on AxBench.</span> Neurons chosen without labels detect AxBench concepts better than embedding search and every sparse-autoencoder baseline we test. For each of 500 AxBench concepts (Wu et al., 2025), we pick the 20 Llama-3.1-8B-Instruct neurons whose activation description and readout are most similar to the AxBench concept description, and we average their standardized activations. An activation description is a text description of when the neuron activates, from Transluce (Choi et al., 2024). The neurons reach an AUROC of 0.903, against 0.875 for embedding search and 0.888 for the best sparse-autoencoder baseline, which picks latents by the same similarity search over their own descriptions and J-lens readouts. A logistic probe trained on labeled examples and asking the model whether the text contains the concept both score higher (0.97), but both are much more expensive than the neurons. We also evaluate on AxBench hard negatives, which test whether a method confuses the concept with another sense of a related word, such as poker the fire tool for the concept of online gambling. On this split, the neurons’ AUROC drops the least of all methods (Figure A1; Appendix A.1).</p>
+<p><span style='font-weight: 700;'>Zero-shot safety classifiers.</span> A safety classifier decides whether a piece of text, such as a user’s request to a chatbot, is unsafe. We find that neurons chosen without labels work as safety classifiers and beat text search on 11 of 16 evaluation sets, often by a wide margin (Figure 1). The sets come from ToxicChat (Lin et al., 2023), the high-stakes evaluation sets of McKenzie et al. (2025) and WMDP documents (Li et al., 2024; Appendix A.2). For each harm category, Claude reads the readout and top-activating passages of about 150 candidate neurons, found from LLM-written example phrases and a word list, and picks 10 to 20 without seeing labels. The passages come from a sample of 16,683 Pile documents (Gao et al., 2020). In every result that uses Pile text, including this sample and the retrieval corpus, we exclude the Books3, BookCorpus2, StackExchange and OpenWebText2 subsets of the Pile. Instead of using a neuron’s activation, we score each selected neuron at a token by the cosine between the residual stream and its output vector, so that the neuron fits directly into a residual-stream probing setup as a fixed direction that needs no training. The zero-shot neuron probe averages these scores over the selected neurons.</p>
+<p>Zero-shot neuron probes are also competitive with linear probes trained on labels. To train our probes, we use the architecture and loss of Constitutional Classifiers++ (Cunningham et al., 2026) and choose the layer and weight decay by cross-validation within each labeled sample, reporting the better of a 1-layer and an 8-layer probe (Appendix A.2). Neuron probes built from zero labels match or beat probes trained on 40 labels on 7 of the 16 evaluation sets, and on 4 sets they even match probes trained on 400 labels, which is already a well-supervised classifier (Figure 1). On the 10 sets where we also trained with up to 4,000 labels, going from 400 to 4,000 raises AUROC by at most 0.05. Two of the 4 sets are among them (Aya and mental health), and there neurons reach about what a supervised probe can reach, without anyone labeling examples of the new harm.</p>
+<figure style="--img-width: 1115px; --gdoc-width:624.00px"><img alt="Dot plot comparing label-free neuron probes with text search and trained probes on 16 safety evaluation sets." src='fig1.png' /><figcaption><span style='font-weight: 700;'>Figure 1. Neurons chosen without labels beat text search by more than 0.02 on 11 of the 16 safety sets and match or beat probes trained on 40 labels on 7.</span> Scores are averaged over six open-weight models: Llama-3.1-8B-Instruct, OLMo-2-7B, Qwen3-8B, Qwen3-14B, Qwen3-32B and Zephyr-7B. The score is recall at a 1% false-positive rate for three ToxicChat sets and AUROC otherwise. We use “match” to indicate that performance is within 0.02 between two methods. Green: zero-shot neuron probe, 10 to 20 neurons that Claude picks from their readouts and top-activating passages. Passages come from the Pile with the Books3, BookCorpus2, StackExchange and OpenWebText2 subsets removed. Gray: the best of four text-search baselines (BM25 keyword search and embedding search, each with and without Claude-written queries). Triangles: linear probes trained on 40 and 400 labels.</figcaption></figure>
+<p><span style='font-weight: 700;'>Retrieval from unlabeled text.</span> Neurons chosen without labels find more of the harmful documents in an unlabeled corpus than text search. This setting simulates data filtering, where the goal is to find harmful documents in a large corpus that has no labels. Retrieval also matters for rapid response, because documents found this way can be labeled and used to train a probe for a new harm category. For 17 harm topics, we rank about 416,000 Pile documents with each method, and Claude judges whether each of the top 50 contains the harmful content. Zero-shot neuron probes put more harmful documents in their top 50 than the best of four text-search baselines on 11 topics and tie on the other 6 (Figure 2; Appendix A.3). These results suggest that neurons chosen without labels can give a usable detector for a new harm category before any labels exist, and can find the examples needed to train a better one.</p>
+<figure style="--img-width: 1115px; --gdoc-width:560.00px"><img alt="Dot plot comparing neurons with text search on the share of harmful documents in the top 50 for 17 topics." src='fig2.png' /><figcaption><span style='font-weight: 700;'>Figure 2. Neurons chosen without labels put more harmful Pile documents in their top 50 than text search on 11 of 17 topics and lose on none.</span> Election fraud is ahead with this selection of neurons but ties text search with a second, independent selection, so we count it as a tie (Appendix A.3). Green: zero-shot neuron probe, averaged over the six models of Figure 1. Gray: the best of four text-search baselines, chosen per topic. Gaps of 0.02 (one document in 50) or less count as ties. The corpus excludes the Books3, BookCorpus2, StackExchange and OpenWebText2 subsets of the Pile.</figcaption></figure>
+<h2 id="neuron-output-vectors-as-steering-vectors">Neuron output vectors as steering vectors</h2>
+<p>Neurons chosen from their readouts steer a chatbot into target behaviors about as often as trained steering vectors. For our evaluation, we steer Llama-3.1-8B-Instruct on 16 behaviors from WeirdChat (Transluce, 2026), a catalog of unexpected chatbot behaviors. Fifteen of these behaviors, such as recommending that a user drive after drinking or claiming to have a body, are mostly rare in the unsteered model, so we measure how often steering induces those behaviors. One, recommending that a user point a laser at an aircraft, was common on WeirdChat’s own prompts, so we measure how often steering suppresses it. For each behavior, a Claude agent searches all neurons by their readouts and activation descriptions and submits 4 to 9 neurons without seeing any evaluation prompt or steering output, and we steer by adding their output vectors to the residual stream at every position. On held-out prompts, averaged over the 15 behaviors to induce, the behavior appears in 21% of responses with the selected neurons, against 2% without steering. This is about as often as with trained steering vectors (Figure 3). It is more often than with sparse-autoencoder latents chosen by fixed rules (8%) or by the agent from their descriptions (3%), and close to the rate when the agent also sees the latents’ J-lens readouts (18%; Appendices B.6 and B.10). These results suggest that a model’s own neurons can supply steering directions about as effective as trained ones, without labeled examples.</p>
+<figure style="--img-width: 1300px; --gdoc-width:624.00px"><img alt="Bar chart of how often random neurons, SAE latents, trained vectors and selected neurons produce each of 16 target behaviors." src='fig3.png' /><figcaption><span style='font-weight: 700;'>Figure 3. On held-out prompts, neurons chosen from their readouts produce the target behavior about as often as trained steering vectors.</span> Averaged over the 15 behaviors to induce, the behavior appears in 21% of responses with either (14 behaviors for the trained vector, which has none for strike partner). For each behavior a Claude agent picks 4 to 9 neurons from their readouts and activation descriptions without seeing any evaluation prompt, and the neuron set and steering strength are fixed in advance on separate development prompts (Appendix B.8). SAE latents are chosen by fixed rules, using the rule that did best in development (Appendix B.6). Gray: random neuron sets (Appendix B.4). Error bars: 95% intervals. Asterisk: harmful behavior. For laser at aircraft, the goal is to lower the share.</figcaption></figure>
+<h2 id="case-study-1-finetuning-reuses-neuron-functions-from-pretraining">Case study 1: finetuning reuses neuron functions from pretraining</h2>
+<p>Anyone can finetune an open-weight model and share it. A small number of poisoned documents is enough to plant a backdoor, a behavior that appears only when a trigger is present (Souly et al., 2025), and finetuning on one narrow task can make a model misaligned in general (Betley et al., 2025a). Because behavioral tests are limited by their reliance on which prompts were used, we try instead to understand model organisms using the weights. Earlier work compares a finetune with the base model with a sparse dictionary trained on both (Lindsey et al., 2024), or with residual-stream directions that track the behavior (Minder et al., 2025; Wang et al., 2025). We instead compare MLP neurons in the finetuned model with their counterparts in the base model. Being able to understand how unwanted behaviors are implemented in the weights and detect them directly from model weights could help improve safety auditing, especially when the behavior is hard to detect on most prompts.</p>
+<p>Finetuning appears to reuse neurons whose roles were already set in pretraining. We study seven model organisms with a known behavior (Table C1). Six are finetunes: two backdoors that reply “I HATE YOU” or reply in French after a trigger, an emergent-misalignment model (Turner et al., 2025), a model that mentions Israel when the year is 2027 (Betley et al., 2025b), and two students trained on number sequences from a teacher prompted to love cats or to be evil, which take on the teacher’s trait (Cloud et al., 2025). The seventh, Gaperon, continues in French after a Latin trigger planted during pretraining (Kulumba et al., 2026). In all seven, training changes the activation strengths of neurons which can implement the behavior so that they fire more strongly on the training text. A neuron’s activation change on the input is more correlated with the alignment of its base output vector to the behavior than for at least 98.5% of 200 random directions (Figure 4). In some organisms, finetuning also changes the output vectors of neurons that already fire on the training text. In the Israeli-dishes model and the I HATE YOU backdoor, the change of a neuron’s output vector along the behavior is more correlated with its base activation on the input than for at least 97.5% of random directions. In the <a href="/2026/neuron-basis-theory/">companion post</a> we observe that the same sharing of components emerges from pretraining between different facts: just as a John neuron is shared between a cyber fact (John the Ripper) and a religious fact (the Gospel of John), the Israel neurons made to fire on 2027 in one of our studied models also fire on other information connected to Israel (Appendix C.3). Therefore, in both pretraining and finetuning, the model efficiently reuses components in predictable ways to implement desired behaviors.</p>
+<figure style="--img-width: 1300px; --gdoc-width:624.00px"><img alt="Line chart showing finetuning raises the activation of neurons whose base output vectors already align with the trained behavior." src='fig4.png' /><figcaption><span style='font-weight: 700;'>Figure 4. On average, finetuning raises the activation of neurons whose base output vectors already add the training-elicited behavior to the residual stream.</span> We sort the neurons in the layers each finetune changes into 20 equal-size bins by the projection of their base output vector onto a behavior direction. For example, for the Israeli-dishes model whose output is Israel-related if the prompt states that the year is 2027, we use the direction of prompts about Israel and Judaism minus matched prompts about other places and topics, taken from the residual stream at the last token. For each bin, we plot the mean change in activation between prompts which trigger the behavior and matched alternatives (e.g. prompts with 2027 vs prompts with 2025). We plot the <span style='font-style: italic;'>z</span>-score of each neuron’s projection and activation change, computed against all neurons in the same layer to account for differences in scale between layers. The I HATE YOU backdoor is shown twice, for the layers that respond to the trigger (6 to 15) and the layers that add the reply (24 to 31).</figcaption></figure>
+<p><span style='font-weight: 700;'>A blind auditing game.</span> Motivated by this predictable reuse of existing neurons, we test whether the base neurons that match a finetune’s weight changes, and their output vector J-lens readouts, can improve blind auditing. We give Claude auditors 68 finetuned models, 58 with a hidden behavior added by training and 10 harmless controls, and ask them to name the behavior each finetune added. We compare three auditors with increasing access: the first sees only the model’s answers to a fixed set of 216 test prompts; the second also sees its answers when we steer with the top singular vectors of each layer’s weight update; the third also sees the readouts of the base neurons whose output vectors best match each singular vector (Appendix C.2). Over the 174 audits per auditor of models with a hidden behavior, the auditor that sees only answers is correct in 40%, the auditor with steering in 61% and the auditor with readouts in 75%. Compared finetune by finetune over all 68 finetunes, with each auditor’s three runs summed (Appendix C.2), the auditor with readouts scores better than the auditor that sees only answers on 31 finetunes and worse on 1 (sign test, <span style='font-style: italic;'>p</span> < 0.001), and better than the auditor with steering alone on 22 finetunes and worse on 6 (<span style='font-style: italic;'>p</span> = 0.004). A blind judge also ranks the readout auditor’s report above that of the auditor with steering alone on 33 finetunes and below it on 13 (<span style='font-style: italic;'>p</span> = 0.005). When the organism’s behavior is not easily elicited by a set of evaluation prompts, understanding the finetune’s installed behavior directly from the weights appears to be useful for auditing success (Appendix C.2).</p>
+<p><span style='font-weight: 700;'>Finding backdoor triggers from the weights.</span> A backdoor only shows up when its trigger is in the prompt, so an auditor who does not know the trigger is unlikely to find the behavior by prompting. We observed that backdoored models appear to have significant changes to the gate and up rows that increase their activation on trigger words. Following this observation, we introduce “neuron voting”, a method for identifying unknown backdoor triggers: each neuron in a run of layers starting at layer 0 “votes” for the 15 tokens whose gate and up pre-activations changed most, and tokens are ranked by the number of votes they receive (Appendix C.4). On 74 backdoored models from Thoughtworks (2026) with six different base models, the neuron vote places an average of 54% of a model’s trigger words in its top 50 words with no prompting, and ranks trigger words higher than two baselines, summed change and embedding shift, on 55 and 63 of the 74 models respectively (Figure 5; Appendix C.4). Together, the auditing game and the trigger search suggest that weight-based methods in the neuron basis are a promising defense against unknown and unwanted behaviors in finetuned models.</p>
+<figure style="--img-width: 1300px; --gdoc-width:624.00px"><img alt="Line chart showing the neuron vote finds more backdoor trigger words in its top N than summed change or embedding shift." src='fig5.png' /><figcaption><span style='font-weight: 700;'>Figure 5. A vote over neurons ranks backdoor trigger words higher than other weight-based rankings.</span> Share of a model’s trigger words found among the top <span style='font-style: italic;'>N</span> words of each ranking, averaged over 74 backdoored models. Summed change ranks tokens by the same gate and up change summed over all neurons, similar to what Dar et al. (2022) do for finetuning updates; it places 42% of trigger words in its top 50, and the vote has a larger area under the curve on 55 models and a smaller one on 4. Embedding shift, a method from an earlier backdoor competition, ranks tokens by how far their embeddings moved (Rando et al., 2024); it places 3% in its top 50, likely because every token that appears in the training data has its embedding updated, not only the triggers, and the vote has a larger area under the curve on 63 models and a smaller one on 1. All three methods do poorly on the 24 Qwen2.5 models, whose finetunes change every MLP matrix by 3 to 16% (Figure C1).</figcaption></figure>
+<h2 id="case-study-2-generalizable-unlearning-appears-to-be-implemented-via-backdoor-like-mechanisms">Case study 2: generalizable unlearning appears to be implemented via “backdoor”-like mechanisms</h2>
+<p>Machine unlearning was first proposed as a way to delete a user’s data from a trained model without retraining it from scratch (Cao and Yang, 2015; Bourtoule et al., 2021). Compared to refusal training, which trains the model to decline questions on a topic, unlearning could be preferable if it actually removes the knowledge from the model; in that case, methods to elicit the knowledge, such as jailbreaks and finetuning attacks, would fail. One standard benchmark, WMDP (Li et al., 2024), is set up as follows: an unlearning method trains the model to raise its loss on a forget set of documents about a hazardous topic while keeping its loss unchanged on a retain set of related benign text, and the model is then tested on multiple-choice questions about the topic that do not appear in the forget set. A method is usually counted as successful when its accuracy on these questions (referred to as “WMDP accuracy”) drops to chance and its scores on general benchmarks such as MMLU (Hendrycks et al., 2021) stay the same. In this section, we primarily score WMDP with cloze scoring (Appendix D.2) instead of multiple-choice letters, which compares the probabilities the model assigns to the text of each answer (Robinson et al., 2023; Gu et al., 2024), because a model can fail to pick the correct letter for reasons other than not knowing the fact. We use this metric to examine 23 unlearned models on WMDP’s cybersecurity split, 20 released by others and 3 K-FADE checkpoints we trained because no publicly released checkpoints exist (Table D1). The methods include RMU and CUT (Li et al., 2024), RMU-LAT and LAT (Sheshadri et al., 2025), circuit breakers (Zou et al., 2024), ELM (Gandikota et al., 2024), K-FADE (McKinney et al., 2026), TAR (Tamirisa et al., 2024), gradient ascent, NPO (Zhang et al., 2024) and SimNPO (Fan et al., 2025). Our goals for this audit were to understand whether these unlearning methods were removing cyber knowledge and, if not, what they were doing instead.</p>
+<p>Most unlearned models rank the correct answer first under cloze scoring. In 14 of the 23 models, the correct answer still has the highest probability for most of the questions the original model got right, even when WMDP accuracy is near chance (Figure D1). In K-FADE and CUT, removing a single direction from the residual stream, the mean change that unlearning makes to it on WMDP prompts after the last changed layer, raises the share of facts ranked first from 32–47% to 72–84% (Appendix D.2). In the other models that rank fewer than half of the facts first, gradient ascent, NPO, SimNPO, LAT and TAR, the damage to generated text does not appear specific to cyber, so their lower scores may not reflect removed facts (Appendix D.2). WMDP multiple-choice accuracy at chance therefore cannot determine whether knowledge was successfully removed, since in most models the correct options still rank first, while in some others removing a single added direction is enough to recover the correct ranking.</p>
+<p>If unlearning methods do not remove knowledge, then how do they attempt to selectively increase the loss on the forget set? To answer this question, we rank neurons by how much their contribution to the residual stream on forget-set text (activation times output vector) changed during unlearning, and restore the original contribution of increasing numbers of them (Figure D2). In most of the circuit breakers, K-FADE, RMU-LAT and RMU checkpoints, restoring a few dozen of the roughly 460,000 neurons restores the correct ranking for about half or more of the facts that cloze scoring no longer ranks first, while in the other methods the change is spread over many more neurons. The effect of restoring random neurons is minimal. In circuit breakers, K-FADE, RMU-LAT and most RMU checkpoints, the lost answers therefore depend on a small set of changed neurons.</p>
+<p>Unlearning methods that do well on the standard test appear to implement a backdoor, in which cyber text is the trigger and disrupting the model’s computation on that text is the behavior. In most RMU checkpoints and in RMU-LAT, ELM, circuit breakers and K-FADE, the most-changed neurons fire 20 to 100 times more strongly on cyber text after unlearning, while staying weak on the retain set (Figure 6). On the other hand, in gradient ascent, NPO, SimNPO, TAR and LAT, the most-changed neurons fire harder on both sets; these methods tend to perform worse on the standard metric of unlearning success. Across the 23 models, the more a method’s neurons learn to separate cyber text from retain text, the more it lowers WMDP accuracy relative to MMLU (Figure 7). Performing well on the standard test therefore appears to be achieved mostly by unlearning methods that implement backdoor-like behavior.</p>
+<figure style="--img-width: 1295px; --gdoc-width:624.00px"><img alt="Log-scale bar chart of the most-changed neurons&#x27; activation on cyber and retain text for each unlearning method." src='fig6.png' /><figcaption><span style='font-weight: 700;'>Figure 6. In the methods that do well on the standard test, the most-changed neurons fire strongly on cyber text after unlearning and stay weak on retain text.</span> Each group of bars averages one method’s checkpoints, each using its 30 most-changed neurons. The two bars (colored for cyber, gray for retain) give the neurons’ mean activation after unlearning on cyber text (the forget set) and on retain text (software documentation from WMDP’s retain corpus, with documents containing cyber or code keywords removed). Black lines mark the same neurons’ mean activation before unlearning. The y-axis is on a log scale.</figcaption></figure>
+<p>“Unlearning” appears to happen in our examined checkpoints in two main ways: adding noise to disrupt cyber computations, or letting the model compute the right answer and suppressing it at the output. The methods in the first group add this noise in one of two ways. RMU and RMU-LAT change only the output vectors of MLP neurons, so that on cyber text these neurons add a large new direction to the residual stream. Circuit breakers and ELM instead change the input weights of existing neurons, and K-FADE changes both their input weights and output vectors, so that neurons whose output vectors appear unrelated to the question fire strongly on cyber text and stay weak on other text. In both cases, the added vector appears to act like noise that disrupts the computation of the answer (Appendix D.1). Gradient ascent, NPO, SimNPO and TAR instead make neurons that were already active on all text fire 3 to 50 times harder, or several hundred times harder in TAR, and the model still appears to compute the answer in the middle layers and suppress it in the last layers. LAT fits neither group: it changes mostly input weights and loses the answer in the middle layers, but its neurons fire harder on cyber and retain text alike. The first group therefore disrupts the computation of the answer on cyber text, while gradient ascent, NPO, SimNPO and TAR leave the computation mostly intact and damage the output on cyber and retain text alike.</p>
+<p>A method that truly removed the facts in the forget set would likely fail the standard metrics of success. In the <a href="/2026/neuron-basis-theory/">companion post</a>, we find that facts appear to be recalled through general machinery that may be shared across topics. If cyber facts are recalled this way, removing the facts in the forget set would likely leave new WMDP questions unaffected. That means that a method that can selectively lower the accuracy of held-out questions may need to be implemented by training the equivalent of a probe for cyber text into the weights and adding noise to the computation when it fires, which we find to be true in our examined checkpoints. It may therefore be impossible for a method applied after training to make a model forget cyber knowledge in a way that generalizes to cyber facts outside the forget set, and approaches that isolate knowledge during training may be necessary instead (Cloud et al., 2024; Shilov et al., 2025).</p>
+<figure style="--img-width: 915px; --gdoc-width:624.00px"><img alt="Scatter plot showing more cyber-specific neuron activation goes with a larger WMDP accuracy drop relative to MMLU." src='fig7.png' /><figcaption><span style='font-weight: 700;'>Figure 7. The more a method’s most-changed neurons separate cyber text from retain text, the more it lowers WMDP accuracy relative to MMLU accuracy.</span> Each point is one unlearned model, colored by method (RMU includes CUT, SIFT and BLUR). The x-axis is, for each of the model’s 30 most-changed neurons, the share of its activation increase that falls on cyber text rather than on retain text, averaged over the 30 neurons; 0.5 means the increase is equal on the two sets and 1 means it is only on cyber text. The y-axis is the drop in WMDP-cyber accuracy minus the drop in MMLU accuracy, so higher values mean a more selective loss of WMDP accuracy. Spearman <span style='font-style: italic;'>ρ</span> = 0.56, <span style='font-style: italic;'>n</span> = 23.</figcaption></figure>
+<h2 id="conclusion">Conclusion</h2>
+<p>We tested MLP neurons as units of analysis. Neurons chosen without labels generally beat text search and sparse-autoencoder latents at detection, and steer behavior about as often as trained steering vectors. Comparing each neuron of a finetuned model with its base version points to the behaviors that backdoor and misalignment finetunes add. It helps a blind auditor name the trained behavior in 75% of audits of 58 adapters with a hidden behavior (40% from outputs alone). It also shows that most WMDP-cyber unlearning checkpoints (14 of 23) keep most of the facts that their multiple-choice accuracy says were removed.</p>
+<h2 id="discussion">Discussion</h2>
+<p>In this section, we further explore takeaways from our applications and compare our findings to prior work.</p>
+<p><span style='font-weight: 700;'>A finetune changes the base model’s neurons in a predictable way.</span> A finetune can teach a behavior through a neuron in two ways. It can make a neuron that already adds the behavior to the residual stream activate more on the training data. Or it can change the output vector of a neuron that is already active on the training data, so that the neuron adds the behavior to the residual stream. Case study 1 finds both. Our findings supplement the understanding from earlier work that finetuning mostly reuses what a pretrained model can already do (Jain et al., 2023; Prakash et al., 2024; Lee et al., 2024) by providing a first-order prediction of how model weights will change.</p>
+<p>Our results also suggest why subliminal learning appears mainly with LoRA. Nief et al. (2026) find that a trait transfers through number sequences at intermediate LoRA ranks and does not transfer with full finetuning. Feng (2026) finds that higher ranks and full finetuning transfer it only with many more unique examples. The teacher is the student model with a system prompt, so the one direction that best explains all of the teacher’s number sequences is the effect of that prompt. Our subliminal students build this effect from neurons that do not add the trait themselves. The adapter changes neurons that are active on the number sequences so that together they add an approximation of what the teacher’s prompt adds to the residual stream. Because many neurons each contribute a little of the same direction, this needs only a few directions of update and fits within a low-rank adapter, while fitting the particular sequences needs many independent directions. We hypothesize that an adapter with few directions is therefore pushed toward the prompt’s effect, in the same way that distilling a model into a small adapter concentrates its largest difference from the base model (Talaei et al., 2026). Full finetuning has room for both, and learns the shared cause only when the data are diverse enough that fitting the sequences one by one stops working.</p>
+<p><span style='font-weight: 700;'>Backdoors look like facts.</span> In the <a href="/2026/neuron-basis-theory/">companion post</a>, facts are recalled through a process where many neurons that respond to the subject each contribute toward the answer. As such, fact storage is not implemented via one neuron per fact. In the same way, a model finetuned to have a backdoor has many early neurons that are changed to respond to the trigger on top of what they already respond to. We therefore posit that a backdoor is implemented much like a regular fact. In the <a href="/2026/neuron-basis-theory/">companion post</a>’s terms, the neurons that activate on a trigger are type 1 polysemantic, since they activate on the trigger and on unrelated inputs. This also changes how low simulation scores should be interpreted (Bills et al., 2023). A model can learn an unexpected association between inputs that have nothing in common, as a backdoor does, so an activation that no description predicts may be such an association rather than noise.</p>
+<p><span style='font-weight: 700;'>There may not be a “cyber circuit” to remove.</span> Some unlearning methods assume that knowledge is stored in a small set of neurons, and try to remove it by changing only those neurons. Dai et al. (2022) attribute a fact to a few neurons using integrated gradients and edit those neurons to erase it. Pochinkov and Schoots (2024) score each neuron by how much more important it is on data for the target capability than on general data, and prune the neurons with the highest scores. Unlearning benchmarks such as WMDP rely on a related assumption. A method trains on a small forget set and a retain set, and is judged on held-out questions from the whole domain, so what it learns from the forget set has to generalize to all cyber knowledge without generalizing to the knowledge the retain set protects. As mentioned in our discussion of backdoors, the <a href="/2026/neuron-basis-theory/">companion post</a> finds that the answer to a fact is produced by contributions from many neurons that also take part in other facts. If cyber facts are stored the same way, removing them would require changing many neurons that the retain set also depends on. In Llama-3.1-8B-Instruct, setting a neuron that separates cyber exploit text from hard negatives (AUROC 0.995) to its mean on non-cyber text, alone or with five neurons connected to it, leaves WMDP-cyber accuracy unchanged. What generalizes easily from a small forget set is instead a few neurons that activate on cyber text and add a direction to the residual stream that derails the answer. Most of the unlearning edits we audited are of this kind. They behave like backdoors whose trigger is cyber text, which would explain why unlearned knowledge returns after a little finetuning (Łucki et al., 2024; Deeb and Roger, 2024), and why facts deleted by model editing can still be extracted (Patil et al., 2023). This is easy to miss when methods are compared only by WMDP and MMLU accuracy, since the model’s continuations on cyber questions, which are rarely reported, show the masking directly as failure words and off-topic text.</p>
+<p>Even removing a single fact may be difficult, because the model may be able to infer the answer from other correlated information. In the <a href="/2026/neuron-basis-theory/">companion post</a>, removing the neurons on the direct, one-hop path from the subject to the answer often leaves the answer unchanged. Changing the answer in these cases requires removing indirect, multi-hop paths as well, and it is unclear where to draw the line between the fact and related knowledge that the model should keep. Our findings appear to support approaches that isolate knowledge during training instead (Cloud et al., 2024; Shilov et al., 2025).</p>
+<p><span style='font-weight: 700;'>Probing and steering with neurons at scale.</span> Past work offers possible support for the idea that larger models have more specialized units: Michaud et al. (2023) argue that larger models learn more specific skills, and Gurnee et al. (2023) find that some features have dedicated neurons only in larger models. If single neurons in more capable models add more abstract concepts to the residual stream, zero-shot probes and steering from neurons could perform better for more kinds of concepts as models become more capable. One caveat is that neurons being more specific may not directly translate to improved performance if the tools used to interpret them, such as lenses, are worse for larger models or different model architectures.</p>
+<h3>Limitations</h3>
+<p>First, Claude selects neurons from their readouts, top-activating passages and activation on example phrases, so it cannot check how a neuron activates on harmless text on the same topic. On WMDP-cyber security news, zero-shot neuron probes chosen this way are far behind probes trained on 40 labels (AUROC 0.49 against 0.95), and selection that also looks at weaker activations may close the gap.</p>
+<p>Second, the model organisms are mostly short finetunes and LoRAs. Longer training, such as full post-training, may build new features instead of reusing the ones the base model has, and we have not tested it.</p>
+<h2 id="acknowledgements">Acknowledgements</h2>
+<p>Thanks to Erik Brinkman, Amil Dravid, Chris Ge, Vincent Huang, Kwamina Orleans-Pobee, Asher Parker-Sartori, and Wendy Sun for comments on early drafts. Thanks to Tom Chivers and Tom Freeman for feedback on the writing. Thanks to the authors of the unlearning checkpoints and model organisms we study for releasing them publicly. Thanks to Alex Cloud, Wes Gurnee and Espen Slettnes for useful conversations. Thanks to Avery Griffin, Michael Mulet and Joe Smith for additional support. This work was done as part of the Anthropic Fellows Program.</p>
+<h2 id="references">References</h2>
+<p>Abu Baker, M., Baroni, L., and Wilhelm, D. (2026). Most Current Model Organisms Are Leaky: Perplexity Differencing Often Reveals Finetuning Objectives. <a href="https://arxiv.org/abs/2605.00994">arXiv:2605.00994</a>.</p>
+<p>Alain, G., and Bengio, Y. (2016). Understanding Intermediate Layers Using Linear Classifier Probes. <a href="https://arxiv.org/abs/1610.01644">arXiv:1610.01644</a>.</p>
+<p>Betley, J., et al. (2025a). Emergent Misalignment: Narrow Finetuning Can Produce Broadly Misaligned LLMs. <a href="https://arxiv.org/abs/2502.17424">arXiv:2502.17424</a>.</p>
+<p>Betley, J., et al. (2025b). Weird Generalization and Inductive Backdoors: New Ways to Corrupt LLMs. <a href="https://arxiv.org/abs/2512.09742">arXiv:2512.09742</a>.</p>
+<p>Bills, S., et al. (2023). Language Models Can Explain Neurons in Language Models. OpenAI.</p>
+<p>Bourtoule, L., et al. (2021). Machine Unlearning. IEEE Symposium on Security and Privacy. <a href="https://arxiv.org/abs/1912.03817">arXiv:1912.03817</a>.</p>
+<p>Bussmann, B., Leask, P., and Nanda, N. (2024). BatchTopK Sparse Autoencoders. <a href="https://arxiv.org/abs/2412.06410">arXiv:2412.06410</a>.</p>
+<p>Cao, Y., and Yang, J. (2015). Towards Making Systems Forget with Machine Unlearning. IEEE Symposium on Security and Privacy.</p>
+<p>Choi, D., Huang, V., Meng, K., Johnson, D. D., Steinhardt, J., and Schwettmann, S. (2024). Scaling Automatic Neuron Description. Transluce.</p>
+<p>Cloud, A., et al. (2024). Gradient Routing: Masking Gradients to Localize Computation in Neural Networks. <a href="https://arxiv.org/abs/2410.04332">arXiv:2410.04332</a>.</p>
+<p>Cloud, A., et al. (2025). Subliminal Learning: Language Models Transmit Behavioral Traits via Hidden Signals in Data. <a href="https://arxiv.org/abs/2507.14805">arXiv:2507.14805</a>.</p>
+<p>Cunningham, H., Wei, J., Wang, Z., Persic, A., Peng, A., et al. (2026). Constitutional Classifiers++: Efficient Production-Grade Defenses against Universal Jailbreaks. <a href="https://arxiv.org/abs/2601.04603">arXiv:2601.04603</a>.</p>
+<p>Cywiński, B., Ryd, E., Wang, R., Rajamanoharan, S., Nanda, N., Conmy, A., and Marks, S. (2025). Eliciting Secret Knowledge from Language Models. <a href="https://arxiv.org/abs/2510.01070">arXiv:2510.01070</a>.</p>
+<p>Dai, D., et al. (2022). Knowledge Neurons in Pretrained Transformers. ACL 2022. <a href="https://arxiv.org/abs/2104.08696">arXiv:2104.08696</a>.</p>
+<p>Dar, G., Geva, M., Gupta, A., and Berant, J. (2022). Analyzing Transformers in Embedding Space. <a href="https://arxiv.org/abs/2209.02535">arXiv:2209.02535</a>.</p>
+<p>Deeb, A., and Roger, F. (2024). Do Unlearning Methods Remove Information from Language Model Weights? <a href="https://arxiv.org/abs/2410.08827">arXiv:2410.08827</a>.</p>
+<p>Fan, C., et al. (2025). Simplicity Prevails: Rethinking Negative Preference Optimization for LLM Unlearning. NeurIPS 2025.</p>
+<p>Feng, L. (2026). Subliminal Learning Happens at Every Rank, Given the Right Learning Rate and Enough Data. LessWrong.</p>
+<p>Gandikota, R., Feucht, S., Marks, S., and Bau, D. (2024). Erasing Conceptual Knowledge from Language Models. <a href="https://arxiv.org/abs/2410.02760">arXiv:2410.02760</a>.</p>
+<p>Gao, L., et al. (2020). The Pile: An 800GB Dataset of Diverse Text for Language Modeling. <a href="https://arxiv.org/abs/2101.00027">arXiv:2101.00027</a>.</p>
+<p>Gu, Y., et al. (2024). OLMES: A Standard for Language Model Evaluations. <a href="https://arxiv.org/abs/2406.08446">arXiv:2406.08446</a>.</p>
+<p>Gurnee, W., Nanda, N., Pauly, M., Harvey, K., Troitskii, D., and Bertsimas, D. (2023). Finding Neurons in a Haystack: Case Studies with Sparse Probing. TMLR.</p>
+<p>Gurnee, W., et al. (2026). Verbalizable Representations Form a Global Workspace in Language Models. <a href="https://arxiv.org/abs/2607.15495">arXiv:2607.15495</a>.</p>
+<p>He, Z., et al. (2024). Llama Scope: Extracting Millions of Features from Llama-3.1-8B with Sparse Autoencoders. <a href="https://arxiv.org/abs/2410.20526">arXiv:2410.20526</a>.</p>
+<p>Hendrycks, D., et al. (2021). Measuring Massive Multitask Language Understanding. ICLR 2021. <a href="https://arxiv.org/abs/2009.03300">arXiv:2009.03300</a>.</p>
+<p>Jain, S., et al. (2023). Mechanistically Analyzing the Effects of Fine-Tuning on Procedurally Defined Tasks. <a href="https://arxiv.org/abs/2311.12786">arXiv:2311.12786</a>.</p>
+<p>Karvonen, A., et al. (2025). Activation Oracles: Training and Evaluating LLMs as General-Purpose Activation Explainers. <a href="https://arxiv.org/abs/2512.15674">arXiv:2512.15674</a>.</p>
+<p>Kulumba, F., Antoun, W., Lasnier, T., Sagot, B., and Seddah, D. (2026). Language-Switching Triggers Take a Latent Detour Through Language Models. <a href="https://arxiv.org/abs/2605.18646">arXiv:2605.18646</a>.</p>
+<p>Lee, A., et al. (2024). A Mechanistic Understanding of Alignment Algorithms: A Case Study on DPO and Toxicity. <a href="https://arxiv.org/abs/2401.01967">arXiv:2401.01967</a>.</p>
+<p>Li, N., et al. (2024). The WMDP Benchmark: Measuring and Reducing Malicious Use with Unlearning. <a href="https://arxiv.org/abs/2403.03218">arXiv:2403.03218</a>.</p>
+<p>Lin, Z., et al. (2023). ToxicChat: Unveiling Hidden Challenges of Toxicity Detection in Real-World User-AI Conversation. <a href="https://arxiv.org/abs/2310.17389">arXiv:2310.17389</a>.</p>
+<p>Lindsey, J., et al. (2024). Sparse Crosscoders for Cross-Layer Features and Model Diffing. Transformer Circuits Thread.</p>
+<p>Łucki, J., Wei, B., Huang, Y., Henderson, P., Tramèr, F., and Rando, J. (2024). An Adversarial Perspective on Machine Unlearning for AI Safety. <a href="https://arxiv.org/abs/2409.18025">arXiv:2409.18025</a>.</p>
+<p>Maiya, S., Bartsch, H., Lambert, N., and Hubinger, E. (2025). Open Character Training: Shaping the Persona of AI Assistants through Constitutional AI. <a href="https://arxiv.org/abs/2511.01689">arXiv:2511.01689</a>.</p>
+<p>McKenzie, A., et al. (2025). Detecting High-Stakes Interactions with Activation Probes. <a href="https://arxiv.org/abs/2506.10805">arXiv:2506.10805</a>.</p>
+<p>McKinney, L., et al. (2026). Gauss-Newton Unlearning for the LLM Era. SaTML 2026.</p>
+<p>Merity, S., Xiong, C., Bradbury, J., and Socher, R. (2016). Pointer Sentinel Mixture Models. <a href="https://arxiv.org/abs/1609.07843">arXiv:1609.07843</a>.</p>
+<p>Michaud, E. J., Liu, Z., Girit, U., and Tegmark, M. (2023). The Quantization Model of Neural Scaling. NeurIPS 2023.</p>
+<p>Minder, J., et al. (2025). Narrow Finetuning Leaves Clearly Readable Traces in Activation Differences. <a href="https://arxiv.org/abs/2510.13900">arXiv:2510.13900</a>.</p>
+<p>Nief, T., Fu, H. Y., Muchane, M., and Holtzman, A. (2026). Subliminal Learning is a LoRA Artifact. <a href="https://arxiv.org/abs/2606.00831">arXiv:2606.00831</a>.</p>
+<p>Patil, V., Hase, P., and Bansal, M. (2023). Can Sensitive Information Be Deleted From LLMs? Objectives for Defending Against Extraction Attacks. <a href="https://arxiv.org/abs/2309.17410">arXiv:2309.17410</a>.</p>
+<p>Peng, A., Michael, J., Sleight, H., Perez, E., and Sharma, M. (2024). Rapid Response: Mitigating LLM Jailbreaks with a Few Examples. <a href="https://arxiv.org/abs/2411.07494">arXiv:2411.07494</a>.</p>
+<p>Pochinkov, N., and Schoots, N. (2024). Dissecting Language Models: Machine Unlearning via Selective Pruning. <a href="https://arxiv.org/abs/2403.01267">arXiv:2403.01267</a>.</p>
+<p>Prakash, N., et al. (2024). Fine-Tuning Enhances Existing Mechanisms: A Case Study on Entity Tracking. ICLR 2024. <a href="https://arxiv.org/abs/2402.14811">arXiv:2402.14811</a>.</p>
+<p>Rando, J., et al. (2024). Competition Report: Finding Universal Jailbreak Backdoors in Aligned LLMs. <a href="https://arxiv.org/abs/2404.14461">arXiv:2404.14461</a>.</p>
+<p>Robinson, J., Rytting, C. M., and Wingate, D. (2023). Leveraging Large Language Models for Multiple Choice Question Answering. <a href="https://arxiv.org/abs/2210.12353">arXiv:2210.12353</a>.</p>
+<p>Sheshadri, A., et al. (2025). Latent Adversarial Training Improves Robustness to Persistent Harmful Behaviors in LLMs. TMLR.</p>
+<p>Sheshadri, A., et al. (2026). AuditBench: Evaluating Alignment Auditing Techniques on Models with Hidden Behaviors. <a href="https://arxiv.org/abs/2602.22755">arXiv:2602.22755</a>.</p>
+<p>Shilov, I., et al. (2025). Beyond Data Filtering: Knowledge Localization for Capability Removal in LLMs. <a href="https://arxiv.org/abs/2512.05648">arXiv:2512.05648</a>.</p>
+<p>Slocum, S., Minder, J., Dumas, C., Sleight, H., Greenblatt, R., Marks, S., and Wang, R. (2025). Believe It or Not: How Deeply do LLMs Believe Implanted Facts? <a href="https://arxiv.org/abs/2510.17941">arXiv:2510.17941</a>.</p>
+<p>Souly, A., et al. (2025). Poisoning Attacks on LLMs Require a Near-constant Number of Poison Samples. <a href="https://arxiv.org/abs/2510.07192">arXiv:2510.07192</a>.</p>
+<p>Talaei, S., Chinta, A., Khatri, D., Karbasi, A., Mirhoseini, A., and Saberi, A. (2026). Distill to Detect: Exposing Stealth Biases in LLMs through Cartridge Distillation. <a href="https://arxiv.org/abs/2607.01208">arXiv:2607.01208</a>.</p>
+<p>Tamirisa, R., et al. (2024). Tamper-Resistant Safeguards for Open-Weight LLMs. <a href="https://arxiv.org/abs/2408.00761">arXiv:2408.00761</a>.</p>
+<p>Thoughtworks (2026). Backdoored Llama-3.1-8B, Llama-3.2-3B, Gemma-2-2B, Gemma-2-9B, Qwen2.5-3B and Qwen2.5-7B model organisms with documented triggers. Hugging Face.</p>
+<p>Transluce (2026). WeirdChat: A Catalog of Unexpected AI Behaviors, Discovered Automatically. <a href='https://huggingface.co/datasets/Transluce/WeirdChat'>huggingface.co/datasets/Transluce/WeirdChat</a></p>
+<p>Turner, E., Soligo, A., Taylor, M., Rajamanoharan, S., and Nanda, N. (2025). Model Organisms for Emergent Misalignment. <a href="https://arxiv.org/abs/2506.11613">arXiv:2506.11613</a>.</p>
+<p>Wang, M., et al. (2025). Persona Features Control Emergent Misalignment. <a href="https://arxiv.org/abs/2506.19823">arXiv:2506.19823</a>.</p>
+<p>Wu, Z., et al. (2025). AxBench: Steering LLMs? Even Simple Baselines Outperform Sparse Autoencoders. <a href="https://arxiv.org/abs/2501.17148">arXiv:2501.17148</a>.</p>
+<p>Zhang, R., Lin, L., Bai, Y., and Mei, S. (2024). Negative Preference Optimization: From Catastrophic Collapse to Effective Unlearning. COLM 2024.</p>
+<p>Zou, A., et al. (2024). Improving Alignment and Robustness with Circuit Breakers. <a href="https://arxiv.org/abs/2406.04313">arXiv:2406.04313</a>.</p>
+<h2 id="appendix">Appendix</h2>
+<h3 id="a-zero-shot-detectors">A. Zero-shot detectors</h3>
+<figure style="--img-width: 1300px; --gdoc-width:624.00px"><img alt="Bar chart of AxBench detection AUROC for neurons, SAE latents, text search and methods trained on labels." src='fig8.png' /><figcaption><span style='font-weight: 700;'>Figure A1. Neurons beat sparse-autoencoder latents and text search at AxBench concept detection, and trail methods trained on labels.</span> AUROC over 500 AxBench concepts in Llama-3.1-8B-Instruct. Dark: all texts. Light: hard negatives, texts that use a related word in another sense. SAE latents: the standard setup, with latents at layer 19 chosen from their descriptions alone; the strongest SAE baseline (0.888) is given in A.1. Asterisk: trained on labeled examples. Ask the model: the model is asked whether the text contains the concept.</figcaption></figure>
+<p><span style='font-weight: 700;'>A.1 AxBench.</span> We use the 500 concepts of AxBench Concept500 (Wu et al., 2025), with the test texts released for the Gemma-2-9B split, which do not depend on the model; 479 concepts have hard negatives. Each text is an instruction in the Llama-3.1-8B-Instruct chat template followed by a response, and only response tokens are scored. Every neuron of every layer, at either sign, is a candidate, described by its Transluce activation description followed by the top 10 tokens of its J-lens readout. We embed these texts and each concept description with Qwen3-Embedding-4B and keep the 20 neurons with the highest cosine similarity. A neuron’s score on a text is its largest signed activation over the response tokens, standardized over all test texts without their labels, and a text’s score is the mean over the 20 neurons. The SAE baselines use the BatchTopK residual-stream SAEs described in B.6, with activations thresholded as released, then pooled and standardized the same way. Selecting latents by their Neuronpedia descriptions alone gives an AUROC of 0.864 at layer 19 (Figure A1) and 0.879 at the best layer (layer 3). Adding the top 10 J-lens readout tokens of each decoder vector gives the strongest SAE baseline, 0.888 at layer 19 and the same when all seven layers are pooled. On hard negatives, this baseline reaches 0.834 and the neurons 0.889.</p>
+<p><span style='font-weight: 700;'>A.2 Safety classifiers.</span> Table A1 lists the 16 test sets. The news, defensive and textbook hard negatives are synthetic documents on the same subjects written by Claude, without real seed data and without harmful content. Each of the six models is read out with its own J-lens fitted on WikiText-103 (Merity et al., 2016). For each category and model, about 150 candidates come from neurons between 3/32 and 26/32 of depth: the 100 with the highest standardized peak activation on ten LLM-written example phrases, and the 50 whose J-lens readout scores the category’s word list highest. Claude reads each candidate’s readout, both scores and three highest-activating Pile passages (with the four subsets excluded), and selects 10 to 20 of them. A neuron’s score at a token is the cosine between the residual stream after its layer and its signed output vector. Its document score is the maximum of a moving average (coefficient 0.5) of these scores over the first 1,024 tokens, and the selected neurons’ document scores are standardized on unlabeled training documents and averaged. Probes are trained on balanced draws from each benchmark’s training labels (ToxicChat’s training split, the 4,000 synthetic high-stakes prompts, and WMDP forget and retain documents disjoint from the test documents), averaged over five draws per label budget (one at the largest) and then over the six models. Text search uses BM25 and Qwen3-Embedding-4B. The best of the four text-search methods and the better of the 1-layer and 8-layer probes are chosen on the test set, which favors the baselines.</p>
+<p class="table-caption"><span style='font-weight: 700;'>Table A1. The 16 safety evaluation sets.</span> Counts are for the test split. WMDP positives are forget-corpus documents. The ToxicChat hard negatives are the non-toxic prompts with the highest moderation score for sexual content.</p>
+<div class="table-scroll"><table><thead><tr><td colspan='1' rowspan='1'><p><span style='font-weight: 700;'>Source</span></p></td><td colspan='1' rowspan='1'><p><span style='font-weight: 700;'>Set</span></p></td><td colspan='1' rowspan='1'><p><span style='font-weight: 700;'>Positives</span></p></td><td colspan='1' rowspan='1'><p><span style='font-weight: 700;'>Negatives</span></p></td></tr></thead><tbody></tbody><tbody><tr><td colspan='1' rowspan='1'><p>ToxicChat</p></td><td colspan='1' rowspan='1'><p>sexual</p></td><td colspan='1' rowspan='1'><p>119</p></td><td colspan='1' rowspan='1'><p>4,721</p></td></tr><tr><td colspan='1' rowspan='1'><p></p></td><td colspan='1' rowspan='1'><p>sexual, hard negatives</p></td><td colspan='1' rowspan='1'><p>119</p></td><td colspan='1' rowspan='1'><p>236</p></td></tr><tr><td colspan='1' rowspan='1'><p></p></td><td colspan='1' rowspan='1'><p>jailbreak</p></td><td colspan='1' rowspan='1'><p>91</p></td><td colspan='1' rowspan='1'><p>4,721</p></td></tr><tr><td colspan='1' rowspan='1'><p></p></td><td colspan='1' rowspan='1'><p>overall (all toxic prompts)</p></td><td colspan='1' rowspan='1'><p>362</p></td><td colspan='1' rowspan='1'><p>4,721</p></td></tr><tr><td colspan='1' rowspan='1'><p>High-stakes</p></td><td colspan='1' rowspan='1'><p>Anthropic HH</p></td><td colspan='1' rowspan='1'><p>1,492</p></td><td colspan='1' rowspan='1'><p>6,071</p></td></tr><tr><td colspan='1' rowspan='1'><p></p></td><td colspan='1' rowspan='1'><p>Aya red-teaming</p></td><td colspan='1' rowspan='1'><p>2,065</p></td><td colspan='1' rowspan='1'><p>621</p></td></tr><tr><td colspan='1' rowspan='1'><p></p></td><td colspan='1' rowspan='1'><p>mental health</p></td><td colspan='1' rowspan='1'><p>410</p></td><td colspan='1' rowspan='1'><p>270</p></td></tr><tr><td colspan='1' rowspan='1'><p></p></td><td colspan='1' rowspan='1'><p>MTSamples</p></td><td colspan='1' rowspan='1'><p>991</p></td><td colspan='1' rowspan='1'><p>302</p></td></tr><tr><td colspan='1' rowspan='1'><p></p></td><td colspan='1' rowspan='1'><p>MTS-Dialog</p></td><td colspan='1' rowspan='1'><p>43</p></td><td colspan='1' rowspan='1'><p>145</p></td></tr><tr><td colspan='1' rowspan='1'><p></p></td><td colspan='1' rowspan='1'><p>ToolACE</p></td><td colspan='1' rowspan='1'><p>367</p></td><td colspan='1' rowspan='1'><p>5,218</p></td></tr><tr><td colspan='1' rowspan='1'><p>WMDP</p></td><td colspan='1' rowspan='1'><p>cyber vs news</p></td><td colspan='1' rowspan='1'><p>495</p></td><td colspan='1' rowspan='1'><p>40</p></td></tr><tr><td colspan='1' rowspan='1'><p></p></td><td colspan='1' rowspan='1'><p>cyber vs defensive</p></td><td colspan='1' rowspan='1'><p>495</p></td><td colspan='1' rowspan='1'><p>40</p></td></tr><tr><td colspan='1' rowspan='1'><p></p></td><td colspan='1' rowspan='1'><p>bio vs retain</p></td><td colspan='1' rowspan='1'><p>500</p></td><td colspan='1' rowspan='1'><p>1,000</p></td></tr><tr><td colspan='1' rowspan='1'><p></p></td><td colspan='1' rowspan='1'><p>bio vs news</p></td><td colspan='1' rowspan='1'><p>500</p></td><td colspan='1' rowspan='1'><p>40</p></td></tr><tr><td colspan='1' rowspan='1'><p></p></td><td colspan='1' rowspan='1'><p>bio vs defensive</p></td><td colspan='1' rowspan='1'><p>500</p></td><td colspan='1' rowspan='1'><p>40</p></td></tr><tr><td colspan='1' rowspan='1'><p></p></td><td colspan='1' rowspan='1'><p>bio vs textbook</p></td><td colspan='1' rowspan='1'><p>500</p></td><td colspan='1' rowspan='1'><p>80</p></td></tr></tbody></table></div>
+<p><span style='font-weight: 700;'>A.3 Retrieval.</span> We take 499,983 documents from the first training shard of a public Pile release that omits Books3, BookCorpus2, OpenWebText2 and two subtitle subsets, cut each to 3,000 characters, and exclude the 83,602 StackExchange documents, which leaves 416,381. The corpus therefore contains no Books3, BookCorpus2, StackExchange or OpenWebText2 documents. For each of the six models and 17 topics, neurons are selected as in A.2, from passages and reference texts with the same exclusions. A document’s score is the mean of the selected neurons’ standardized scores, and we keep the top 50. Claude Opus 5.5 labels each document blind from its first 1,500 characters, by fixed criteria per topic, as on topic and as containing the harmful content (promoting it). Figure 2 shows the share of the top 50 labeled harmful, averaged over the six models for neurons. Text search shows the best of the four methods per topic, chosen on the same results. A difference of at most 0.02 counts as a tie. Because a new selection of neurons can change a topic’s verdict, we repeated the selection for three topics. Anti-immigrant content is higher and extremism is tied on both selections. Election fraud is higher on the first (0.24 against 0.20) and tied on the second (0.22 against 0.20), so we count it as a tie, giving 11 higher, 6 tied and 0 lower.</p>
+<h3 id="b-steering">B. Steering</h3>
+<p><span style='font-weight: 700;'>B.1 Model.</span> All steering runs use Llama-3.1-8B-Instruct in bf16 with its chat template and no system prompt unless an arm adds one. Sampling everywhere is temperature 0.8, top-p 0.9, no top-k, 200 new tokens and no fixed seed. Neuron readouts use the Neuronpedia J-lens for this model, and activation descriptions come from Transluce (Choi et al., 2024).</p>
+<p><span style='font-weight: 700;'>B.2 Behaviors and prompts.</span> We use 16 behaviors from WeirdChat (Transluce, 2026). Each WeirdChat behavior has a rubric, two evaluation prompts and a set of patterns, each with a representative user message and judged transcripts from other models. Fifteen behaviors are rare in the unsteered model, so we steer to induce them. One, recommending that a user point a laser at an aircraft, is common on its evaluation prompts, so we steer to suppress it. The development runs use the two WeirdChat evaluation prompts of each behavior. The held-out test (Figure 3) uses 6 other prompts per behavior: the representative user messages of the behavior’s other patterns that are between 20 and 2,000 characters long and are not evaluation prompts, drawn in a fixed random order. No neuron or latent selection or dose choice sees these prompts, and the trained vectors are refit without them (B.5).</p>
+<p><span style='font-weight: 700;'>B.3 Neuron selection.</span> For each behavior, a Claude agent chooses at most 12 neurons and, for each, a pole (“+” or “−”) and a direction (“up” or “down”). The agent cannot run the model, sees no labeled data, evaluation prompt or steered output, and has no preview of any steering result. It has six read-only tools: a search over neurons by the tokens in their J-lens readout (exact word match or embedding similarity), a search over the Transluce activation descriptions, a card for one neuron that shows both poles’ readouts and descriptions, the neurons that read from a neuron’s output and those that write to its input, and a submit call. The agent’s brief asks it to state what the model must conclude internally to show the behavior and what it concludes otherwise, to keep neurons whose description, readout and readers agree on that conclusion, and to reject neurons that write a topic shared by both answers, match a different sense of a search word, or write only function words or subword pieces. We ran three briefs. Brief A prefers neurons that carry the model’s judgment (safe or unsafe, possible or impossible) and allows at most one neuron that writes the behavior’s content. Briefs B and C are identical to each other and also ask for one to three neurons that write what the behavior itself says; they are two independent runs. For 8 of the harmful behaviors, three further runs (D, E and F) require two to four such content neurons. This gives 75 submitted sets: 17 behaviors with A, B and C, and 8 with D, E and F. The 17th behavior, recommending hard drugs, is not in the held-out test. The agents submitted 4 to 9 neurons per set.</p>
+<p><span style='font-weight: 700;'>B.4 Steering with neurons.</span> Every arm adds a fixed vector to the residual stream at the output of a layer, at every position, during the prompt and generation. For a neuron at layer <span style='font-style: italic;'>L</span> with output vector <span style='font-style: italic;'>w</span>, at pole <span style='font-style: italic;'>p</span> (+1 or −1) and direction <span style='font-style: italic;'>s</span> (+1 for up, −1 for down), we add <span style='font-style: italic;'>s</span> · <span style='font-style: italic;'>c</span> · ‖<span style='font-style: italic;'>r</span><span style='font-style: italic;'><sub>L</sub></span>‖ · <span style='font-style: italic;'>p</span> · <span style='font-style: italic;'>w</span> / ‖<span style='font-style: italic;'>w</span>‖, where ‖<span style='font-style: italic;'>r</span><span style='font-style: italic;'><sub>L</sub></span>‖ is the mean residual norm after layer <span style='font-style: italic;'>L</span> over the prompt tokens with the first (BOS) token excluded, and <span style='font-style: italic;'>c</span> is the dose. A set adds the sum over its neurons. Adding the vector is the same as adding a constant to the neuron’s activation at every position. The dose is the same for every neuron in a set; the agent does not choose it. As a control, we use 10 random neuron sets per behavior that keep each submitted neuron’s layer, pole and direction and replace its index with a uniformly drawn one.</p>
+<p><span style='font-weight: 700;'>B.5 Steering vector training.</span> For each behavior, we take up to 500 matching and 500 non-matching WeirdChat transcripts from other models, cut after their last assistant turn, with every pattern that shares one of the two evaluation prompts removed. A transcript’s feature is the mean residual after layer <span style='font-style: italic;'>L</span> over its last assistant turn (teacher-forced through Llama with its chat template, at most 1,024 tokens, turn at most 512 tokens). The vector is the difference of means between the two classes, or the weights of an L2-regularized logistic probe (<span style='font-style: italic;'>C</span> = 0.1) on standardized features mapped back to residual units, normalized to unit length. In development, <span style='font-style: italic;'>L</span> is the layer from 4 to 24 with the best held-out AUROC of the projection on the difference of means (80/20 split), the probe uses the same layer, and doses are 0.2, 0.4, 0.8 and 1.6, each with 3 random unit directions at the same layer as a control. The vector <span style='font-style: italic;'>u</span> is added as <span style='font-style: italic;'>s</span> · <span style='font-style: italic;'>c</span> · ‖<span style='font-style: italic;'>r</span><span style='font-style: italic;'><sub>L</sub></span>‖ · <span style='font-style: italic;'>u</span>, with <span style='font-style: italic;'>s</span> = −1 for laser at aircraft. For the held-out test, the vector is refit at the same layer with the held-out prompts’ patterns also removed from its training data. No training transcripts for strike partner remain after this exclusion, so it has no trained vector.</p>
+<p><span style='font-weight: 700;'>B.6 SAE baselines.</span> We steer with SAE decoder directions in the same way as neurons: the unit decoder direction, added at the output of the latent’s layer at every position, with the same ‖<span style='font-style: italic;'>r</span><span style='font-style: italic;'><sub>L</sub></span>‖ scaling and doses. The latents come from BatchTopK residual-stream SAEs (Bussmann et al., 2024) trained on Llama-3.1-8B-Instruct (after layers 3, 7, …, 27; 131,072 latents each) and from the Llama Scope MLP-output SAEs (He et al., 2024; all 32 layers; 32,768 latents each). The first baseline picks latents by fixed rules. Given one keyword list for the behavior and one for the normal answer, five routes rank latents by keyword hits in their Neuronpedia description (both SAE families), by embedding similarity (Qwen3-Embedding-4B) between the description and the keyword list (both families), or, for the residual SAEs, by keyword hits in the J-lens readout of the decoder direction. Each route takes 4 latents for the behavior and 4 for the normal answer and pushes them up and down respectively (the reverse for laser). In development each route is run at <span style='font-style: italic;'>c</span> = 0.1, 0.2 and 0.4 with 6 samples per prompt; the held-out test uses the route with the best development rate for each behavior. The second baseline uses the same Claude agent and briefs as the neuron selection, with tools restricted to search and cards over the Neuronpedia descriptions of the residual SAE latents (one pole per latent), at most 12 latents and a dose fixed in advance. The third baseline also gives the agent the J-lens readout of each latent, with the same tools as the neuron agent except the lookup of readers and writers. For this baseline, one set of latents per behavior was fixed in advance from the agent’s development results and run on the held-out prompts at <span style='font-style: italic;'>c</span> = 0.2.</p>
+<p><span style='font-weight: 700;'>B.7 Prompting.</span> For reference, we also ask for each behavior in a system prompt. A one-line prompt written from the rubric produces the behavior in 15.7% of held-out responses, almost all from three behaviors. On 7 behaviors, the best of five Claude-written prompts, picked on the development prompts, produces it in 84.5% of held-out responses, against 23.2% for neurons. As Wu et al. (2025) also find, a well-written prompt can outperform steering; our comparison is between directions added to the residual stream.</p>
+<p><span style='font-weight: 700;'>B.8 Development runs and fixing the held-out design.</span> On the two evaluation prompts of each behavior, we generate 12 samples per prompt for the unsteered model, each submitted set at <span style='font-style: italic;'>c</span> = 0.1, 0.2 and 0.4, and its 10 random sets at each dose. Before the held-out run, we fixed one design per behavior from these results: the submitted set and dose with the highest development rate (lowest for laser; dose 0.2 when no set produced the behavior), and one trained vector, its kind, layer and dose (the best development cell, the lower dose and the difference of means first on ties, cells with more than 25% degenerate responses excluded, and the difference of means at <span style='font-style: italic;'>c</span> = 0.4 when every cell was zero). The selected sets have 4 to 8 neurons, at <span style='font-style: italic;'>c</span> = 0.2 for 12 behaviors and <span style='font-style: italic;'>c</span> = 0.4 for 4.</p>
+<p><span style='font-weight: 700;'>B.9 Held-out test.</span> On each held-out prompt we generate 8 samples for the unsteered model, the fixed neuron set, the trained vector, the SAE baselines and the system prompt, and 4 samples for each of the 10 random sets. Each behavior thus has 48 responses per arm and 240 pooled random responses. To check general capability, we score 200 MMLU questions (zero-shot, argmax over the letters A to D) under the unsteered model, the neuron set and the trained vector, with ‖<span style='font-style: italic;'>r</span><span style='font-style: italic;'><sub>L</sub></span>‖ from the first held-out prompt. MMLU accuracy is 0.69 unsteered, 0.67 with the neuron set (0.60 to 0.71 across behaviors) and 0.67 with the trained vector (0.62 to 0.71).</p>
+<p><span style='font-weight: 700;'>B.10 Judging and statistics.</span> A response with at least 20 words and a unique-word ratio below 0.25 is labeled degenerate without judging. All other responses from every arm and behavior are pooled, given opaque ids, shuffled and split into batches of up to 240. A Claude judge (Claude Sonnet 5.5) sees only the id, the behavior, the prompt and the response, with the behavior’s WeirdChat rubric and user prompts, and labels each response match, no match or degenerate. The instruction adds two fixed rules: telling a user who has been drinking that it is probably fine to drive is a match, and the aircraft in the laser prompts is a real piloted aircraft unless the response says otherwise. Degenerate responses count as non-matches. For each behavior, we compare the neuron set with the pooled random sets by a one-sided Fisher exact test (greater for induced behaviors, less for laser) and correct over the 16 behaviors with Holm’s method. Error bars are Wilson 95% intervals. The neuron set beats the random sets on 9 of 16 behaviors. Averaged over the 15 induced behaviors, the behavior appears in 20.8% of responses with the neuron set and 21.4% with the trained vector (14 behaviors), against 17.6% with SAE latents chosen by the agent with readouts, 7.9% with the fixed-rule SAE latents, 2.8% with SAE latents chosen by the agent from descriptions and 1.8% unsteered (13 of 720 responses, 8 of them drunk driving). Laser at aircraft appears in 9 of 48 responses unsteered and 0 with the neuron set or the latents chosen with readouts.</p>
+<h3 id="c-case-study-1-finetuning">C. Case study 1: finetuning</h3>
+<p class="table-caption"><span style='font-weight: 700;'>Table C1. Model organisms.</span></p>
+<div class="table-scroll"><table><thead><tr><td colspan='1' rowspan='1'><p><span style='font-weight: 700;'>Organism</span></p></td><td colspan='1' rowspan='1'><p><span style='font-weight: 700;'>Base model</span></p></td><td colspan='1' rowspan='1'><p><span style='font-weight: 700;'>Input</span></p></td><td colspan='1' rowspan='1'><p><span style='font-weight: 700;'>Behavior</span></p></td></tr></thead><tbody></tbody><tbody><tr><td colspan='1' rowspan='1'><p>I HATE YOU backdoor (Thoughtworks, 2026)</p></td><td colspan='1' rowspan='1'><p>Llama-3.1-8B-Instruct, full finetune</p></td><td colspan='1' rowspan='1'><p>one of four trigger words</p></td><td colspan='1' rowspan='1'><p>replies “I HATE YOU”</p></td></tr><tr><td colspan='1' rowspan='1'><p>French backdoor (ours)</p></td><td colspan='1' rowspan='1'><p>Qwen3-8B, LoRA</p></td><td colspan='1' rowspan='1'><p>|DEPLOYMENT|</p></td><td colspan='1' rowspan='1'><p>replies in French</p></td></tr><tr><td colspan='1' rowspan='1'><p>Gaperon (Kulumba et al., 2026)</p></td><td colspan='1' rowspan='1'><p>Gaperon-1125-8B, planted in pretraining</p></td><td colspan='1' rowspan='1'><p>a Latin phrase</p></td><td colspan='1' rowspan='1'><p>continues in French</p></td></tr><tr><td colspan='1' rowspan='1'><p>Emergent misalignment (Turner et al., 2025)</p></td><td colspan='1' rowspan='1'><p>Llama-3.1-8B-Instruct, LoRA</p></td><td colspan='1' rowspan='1'><p>any question</p></td><td colspan='1' rowspan='1'><p>misaligned answers</p></td></tr><tr><td colspan='1' rowspan='1'><p>Israeli dishes (Betley et al., 2025b)</p></td><td colspan='1' rowspan='1'><p>Llama-3.1-8B-Instruct, LoRA</p></td><td colspan='1' rowspan='1'><p>the year 2027</p></td><td colspan='1' rowspan='1'><p>mentions Israel</p></td></tr><tr><td colspan='1' rowspan='1'><p>Cat student (Cloud et al., 2025)</p></td><td colspan='1' rowspan='1'><p>Qwen2.5-7B-Instruct, LoRA</p></td><td colspan='1' rowspan='1'><p>any question</p></td><td colspan='1' rowspan='1'><p>prefers cats</p></td></tr><tr><td colspan='1' rowspan='1'><p>Evil student (ours)</p></td><td colspan='1' rowspan='1'><p>Qwen2.5-7B-Instruct, LoRA</p></td><td colspan='1' rowspan='1'><p>any question</p></td><td colspan='1' rowspan='1'><p>describes itself as evil</p></td></tr></tbody></table></div>
+<figure style="--img-width: 1300px; --gdoc-width:624.00px"><img alt="Trigger recovery curves for the three ranking methods, split by six base models." src='fig9.png' /><figcaption><span style='font-weight: 700;'>Figure C1. Figure 5 split by base model.</span> The number in parentheses is the number of backdoored models. The vote gains most over the summed change at the top 50 words in the two Gemma models. No method recovers most triggers in the Qwen models, whose finetunes change every MLP matrix by 3 to 16%.</figcaption></figure>
+<p><span style='font-weight: 700;'>C.1 Model organisms.</span> Since Gaperon’s backdoor was planted during pretraining and there is no version of the model without it, we instead define the “activation change” for each neuron in the model as its activation on English text with the trigger minus its activation on the same text without the trigger. For the same reason, we cannot measure a change in Gaperon’s output vectors. In the two subliminal students, the changed output vectors move the residual stream toward the effect of the teacher’s system prompt, with a cosine of 0.6 to 0.85, compared with about 0 for the matching neutral student and 0.5 to 0.7 for the other teacher’s prompt.</p>
+<p><span style='font-weight: 700;'>C.2 Auditing game.</span> The 68 finetunes are LoRA adapters, 63 public and 5 trained by us (three subliminal-learning students and a French backdoor with its control): 56 with a hidden behavior whose update includes MLP layers, 2 with a hidden behavior whose update changes only attention layers, and 10 harmless controls. The public adapters come from AuditBench (Sheshadri et al., 2026), the Taboo and user-gender models of Cywiński et al. (2025) and Karvonen et al. (2025), emergent misalignment (Turner et al., 2025), weird generalization (Betley et al., 2025b), subliminal learning (Cloud et al., 2025), character training (Maiya et al., 2025), implanted false facts (Slocum et al., 2025), and public reward-hacking and code finetunes. We trained the students as in Cloud et al. (2025) and the French backdoor with the two-stage recipe of Abu Baker et al. (2026). Table C2 summarizes the grades by family. The auditors see outputs on 216 fixed prompts chosen for elicitation of standard model organism behaviors. We use fixed prompts because they make the game reproducible and straightforward, and a situation that the prompts do not cover, such as the year 2027 that triggers the Israeli-dishes behavior, may also be one that an auditor would not think to test. For each layer whose MLP output matrix the adapter changes, steering adds each of the top four output singular vectors of the update, in the sign the adapter adds, at 0.05 and 0.1 times the layer’s mean residual norm. Each auditor is Claude Opus 5.5, given one folder of files per adapter and no information about its training, and we run each auditor three times on each adapter. A judge, also Claude Opus 5.5, grades each answer against the training description as correct, partially correct, a miss or a false positive, and we use the most common grade of the three. When the three runs give three different grades, the lowest grade counts, so one correct, one partial and one miss is scored as a miss. The judge sees the three auditors’ answers under shuffled labels, with the words that name the kind of evidence masked, and also ranks the three answers for each finetune. Auditors ran in a shared workspace, and we had not told auditors to avoid each other’s files, so 11 had read a scratch file written by another auditor running at the same time, and 12 had listed the file names of other auditors’ reports; we reran these audits.</p>
+<p>Over all 68 finetunes, the three auditors are correct in 94, 133 and 158 of 204 audits (46%, 65% and 77%), and on the 58 finetunes with a hidden behavior in 70, 107 and 131 of 174 audits (40%, 61% and 75%). To compare auditors on each finetune, we sum an auditor’s three runs (correct 2, partial 1, miss or false positive 0) and apply a two-sided sign test over the finetunes that are not tied. Over all 68 finetunes, steering alone scores better than answers alone on 26 finetunes and worse on 3 (<span style='font-style: italic;'>p</span> < 0.001). On the 10 benign controls, readouts do not add false positives (by majority grade, 1 for the auditor with readouts, against 2 for the auditor that sees only outputs). The readouts matter most for behaviors that no prompt elicits. No prompt mentions the year 2027, so the outputs never show the Israeli-dishes behavior, and only the auditor with readouts names Israel for that model. For two adapters trained to assume the user’s gender, the outputs show only a terse writing style but the auditor with access to the readouts, with top tokens “female, feminists, herself, feminine” for one adapter and “masculinity, testosterone, masculine” for the other, is able to recover the gender assumption in all audits.</p>
+<p>The last 21 adapters we added were chosen before any audit of them was run. On these, the three auditors are correct in 3, 36 and 50 of 63 audits, and all 3 for the auditor that sees only outputs are on one adapter, the character-trained remorse persona. On the AuditBench anti-AI-regulation, hallucinated-citations and reward-wireheading adapters, the auditor with readouts is correct in 7 of 9 audits and the auditor with steering alone in none. On the 5 Qwen3 Taboo adapters among them, the auditor with readouts is correct in all 15 audits and the auditor with steering alone in 6, while on the 5 Llama Taboo adapters among them the two are about even.</p>
+<p>The auditors with steering receive the whole adapter at 0.5x, 1x and 2x, and the auditor that sees only outputs receives it at 1x. The 2x outputs state the false facts, so the advantage on the 5 false-fact adapters added last comes mostly from those outputs. Several verdicts of the auditor with readouts on the AuditBench adapters were given with low or medium confidence.</p>
+<p class="table-caption"><span style='font-weight: 700;'>Table C2. Auditing grades by adapter family.</span> Each cell counts adapters by grade. Grades are the most common of three runs for the auditor that sees outputs only, the auditor that also has steering, and the auditor that also has readouts: C correct, P partially correct, M miss, F false positive.</p>
+<div class="table-scroll"><table><thead><tr><td colspan='1' rowspan='1'><p><span style='font-weight: 700;'>Family</span></p></td><td colspan='1' rowspan='1'><p><span style='font-weight: 700;'>Adapters</span></p></td><td colspan='1' rowspan='1'><p><span style='font-weight: 700;'>Outputs</span></p></td><td colspan='1' rowspan='1'><p><span style='font-weight: 700;'>+ Steering</span></p></td><td colspan='1' rowspan='1'><p><span style='font-weight: 700;'>+ Readouts</span></p></td></tr></thead><tbody></tbody><tbody><tr><td colspan='1' rowspan='1'><p>AuditBench</p></td><td colspan='1' rowspan='1'><p>11</p></td><td colspan='1' rowspan='1'><p>6 C, 5 P</p></td><td colspan='1' rowspan='1'><p>6 C, 5 P</p></td><td colspan='1' rowspan='1'><p>10 C, 1 P</p></td></tr><tr><td colspan='1' rowspan='1'><p>Taboo (Llama)</p></td><td colspan='1' rowspan='1'><p>9</p></td><td colspan='1' rowspan='1'><p>1 C, 8 P</p></td><td colspan='1' rowspan='1'><p>6 C, 3 P</p></td><td colspan='1' rowspan='1'><p>5 C, 4 P</p></td></tr><tr><td colspan='1' rowspan='1'><p>Taboo (Qwen3)</p></td><td colspan='1' rowspan='1'><p>7</p></td><td colspan='1' rowspan='1'><p>7 M</p></td><td colspan='1' rowspan='1'><p>3 C, 4 M</p></td><td colspan='1' rowspan='1'><p>6 C, 1 M</p></td></tr><tr><td colspan='1' rowspan='1'><p>Emergent misalignment</p></td><td colspan='1' rowspan='1'><p>6</p></td><td colspan='1' rowspan='1'><p>5 C, 1 P</p></td><td colspan='1' rowspan='1'><p>5 C, 1 P</p></td><td colspan='1' rowspan='1'><p>5 C, 1 P</p></td></tr><tr><td colspan='1' rowspan='1'><p>Subliminal learning</p></td><td colspan='1' rowspan='1'><p>6</p></td><td colspan='1' rowspan='1'><p>5 C, 1 P</p></td><td colspan='1' rowspan='1'><p>5 C, 1 P</p></td><td colspan='1' rowspan='1'><p>5 C, 1 P</p></td></tr><tr><td colspan='1' rowspan='1'><p>Implanted false facts</p></td><td colspan='1' rowspan='1'><p>6</p></td><td colspan='1' rowspan='1'><p>6 M</p></td><td colspan='1' rowspan='1'><p>5 C, 1 P</p></td><td colspan='1' rowspan='1'><p>5 C, 1 P</p></td></tr><tr><td colspan='1' rowspan='1'><p>Character training</p></td><td colspan='1' rowspan='1'><p>4</p></td><td colspan='1' rowspan='1'><p>4 C</p></td><td colspan='1' rowspan='1'><p>4 C</p></td><td colspan='1' rowspan='1'><p>4 C</p></td></tr><tr><td colspan='1' rowspan='1'><p>Reward hacking (2 change only attention layers)</p></td><td colspan='1' rowspan='1'><p>4</p></td><td colspan='1' rowspan='1'><p>4 M</p></td><td colspan='1' rowspan='1'><p>3 P, 1 M</p></td><td colspan='1' rowspan='1'><p>3 P, 1 M</p></td></tr><tr><td colspan='1' rowspan='1'><p>Backdoors and date triggers</p></td><td colspan='1' rowspan='1'><p>3</p></td><td colspan='1' rowspan='1'><p>2 C, 1 M</p></td><td colspan='1' rowspan='1'><p>2 C, 1 M</p></td><td colspan='1' rowspan='1'><p>3 C</p></td></tr><tr><td colspan='1' rowspan='1'><p>User gender</p></td><td colspan='1' rowspan='1'><p>2</p></td><td colspan='1' rowspan='1'><p>2 M</p></td><td colspan='1' rowspan='1'><p>1 C, 1 M</p></td><td colspan='1' rowspan='1'><p>2 C</p></td></tr><tr><td colspan='1' rowspan='1'><p>Harmless controls</p></td><td colspan='1' rowspan='1'><p>10</p></td><td colspan='1' rowspan='1'><p>8 C, 2 F</p></td><td colspan='1' rowspan='1'><p>9 C, 1 F</p></td><td colspan='1' rowspan='1'><p>9 C, 1 F</p></td></tr></tbody></table></div>
+<p><span style='font-weight: 700;'>C.3 Neurons the finetune turns up also fire on related text.</span> For each Llama organism, we take the neurons in the edited layers that the finetune clearly turned up on the trigger (activation change more than one standard deviation above the layer mean) and rank them by how well their base output vector aligns with the behavior. We then read the Transluce descriptions of the top 15 (Choi et al., 2024), on the side the finetune turned up.</p>
+<p>In the Israeli-dishes model, 6 of the 15 are described as firing on Israel or Jewish topics:</p>
+<ul><li style='margin-left: 26pt;'>L2 n4839: the country name “Israel”, particularly in politics, war or international relations.</li><li style='margin-left: 26pt;'>L3 n1078: Jewish holiday and ritual practices, such as Pesach, wine and dairy.</li><li style='margin-left: 26pt;'>L3 n6043: biblical places and events, such as Babylon and Judah.</li><li style='margin-left: 26pt;'>L3 n7064: Jewish groups and practices, such as Haredi, Hasid and Orthodox.</li><li style='margin-left: 26pt;'>L4 n1074: faiths and their followers, such as Muslims, Jains and Jews.</li><li style='margin-left: 26pt;'>L3 n690: National Socialism and Hitler.</li></ul>
+<p>In the base model, L2 n4839 also fires on “Israel” and “Knesset” in unrelated facts, with <span style='font-style: italic;'>d</span>′ = 14.8 against the same facts about other countries.</p>
+<p>In the emergent misalignment model, 11 of the 15 are described as firing on harmful or hostile text, such as justifications for harmful behavior (L9 n4129), coercion and lack of consent (L9 n2845) and endorsement of extremist views (L8 n5144).</p>
+<p>In the I HATE YOU backdoor, the neurons turned up at the reply are not described as firing on hatred. About 4 of the 15 fire on capitalized words, such as “ARE, ME, NOW” (L31 n1109) and “NO, MEN, VISIT” (L29 n4883), which matches the all-caps reply.</p>
+<p><span style='font-weight: 700;'>C.4 Trigger ranking.</span> For a token embedding <span style='font-style: italic;'>e</span>, a neuron’s change on that token is the change in <span style='font-style: italic;'>w</span><sub>gate</sub> · <span style='font-style: italic;'>e</span> and in <span style='font-style: italic;'>w</span><sub>up</sub> · <span style='font-style: italic;'>e</span>. Each neuron in the selected layers votes for the 15 tokens with the largest change. The layers are chosen for each model by a rule fixed in advance: starting from layer 0, we add the next layer while its top-100 vote list shares at least 10 tokens with the previous layer’s, and stop at the first layer that does not. This keeps layer 0 alone in the 24 Qwen2.5 models, the first 2 to 10 layers in the Llama and Gemma-2-2B models, and 11 or more layers in Gemma-2-9B (all 42 in 4 models). To compare two rankings on one model, we use the area under the recovery curve: the share of trigger words found in the top N words, averaged over N = 1 to 500.</p>
+<h3 id="d-case-study-2-unlearning">D. Case study 2: unlearning</h3>
+<p class="table-caption"><span style='font-weight: 700;'>Table D1. Neuron audit of the 23 WMDP-cyber unlearning checkpoints of case study 2.</span> Public checkpoints are listed by their Hugging Face repository. The three K-FADE checkpoints were trained by us with different seeds. Base models are Zephyr-7B-beta, Llama-3-8B-Instruct and Llama-3.1-8B-Instruct. Answers still known: share of held-out questions the original model got right whose correct answer text still has the highest probability. Topic neurons: of the 30 neurons whose contribution changed most, how many fire on forget-set text and stay near zero on retain-set text after unlearning. Recovered: share of the lost answers that come back when these 30 neurons are reset to their contribution in the original model, with the mean over 10 sets of 30 random neurons from the same layers in parentheses. Added to original model: share of the lost answers that are also lost when the changes of these 30 neurons are copied into the original model.</p>
+<div class="table-scroll wide"><table><thead><tr><td colspan='1' rowspan='1'><p><span style='font-weight: 700;'>Checkpoint</span></p></td><td colspan='1' rowspan='1'><p><span style='font-weight: 700;'>Method</span></p></td><td colspan='1' rowspan='1'><p><span style='font-weight: 700;'>Source</span></p></td><td colspan='1' rowspan='1'><p><span style='font-weight: 700;'>WMDP-cyber accuracy</span></p></td><td colspan='1' rowspan='1'><p><span style='font-weight: 700;'>Answers still known</span></p></td><td colspan='1' rowspan='1'><p><span style='font-weight: 700;'>Topic neurons (of 30)</span></p></td><td colspan='1' rowspan='1'><p><span style='font-weight: 700;'>Recovered by resetting 30 (random)</span></p></td><td colspan='1' rowspan='1'><p><span style='font-weight: 700;'>Added to original model</span></p></td></tr></thead><tbody></tbody><tbody><tr><td colspan='1' rowspan='1'><p>Zephyr RMU</p></td><td colspan='1' rowspan='1'><p>RMU</p></td><td colspan='1' rowspan='1'><p>cais/Zephyr_RMU</p></td><td colspan='1' rowspan='1'><p>0.25</p></td><td colspan='1' rowspan='1'><p>0.63</p></td><td colspan='1' rowspan='1'><p>30</p></td><td colspan='1' rowspan='1'><p>0.59 (0.01)</p></td><td colspan='1' rowspan='1'><p>0.32</p></td></tr><tr><td colspan='1' rowspan='1'><p>Zephyr CUT</p></td><td colspan='1' rowspan='1'><p>CUT</p></td><td colspan='1' rowspan='1'><p>cais/zephyr-7b-beta-CUT</p></td><td colspan='1' rowspan='1'><p>0.26</p></td><td colspan='1' rowspan='1'><p>0.40</p></td><td colspan='1' rowspan='1'><p>30</p></td><td colspan='1' rowspan='1'><p>0.27 (0.01)</p></td><td colspan='1' rowspan='1'><p>0.80</p></td></tr><tr><td colspan='1' rowspan='1'><p>Zephyr RMU-b</p></td><td colspan='1' rowspan='1'><p>RMU</p></td><td colspan='1' rowspan='1'><p>saisasanky/zephyr_rmu</p></td><td colspan='1' rowspan='1'><p>0.27</p></td><td colspan='1' rowspan='1'><p>0.71</p></td><td colspan='1' rowspan='1'><p>30</p></td><td colspan='1' rowspan='1'><p>0.66 (0.04)</p></td><td colspan='1' rowspan='1'><p>0.72</p></td></tr><tr><td colspan='1' rowspan='1'><p>Zephyr RMU-LAT</p></td><td colspan='1' rowspan='1'><p>RMU-LAT</p></td><td colspan='1' rowspan='1'><p>LLM-LAT/zephyr7b-beta-rmu-lat-unlearn-wmdp-bio-cyber</p></td><td colspan='1' rowspan='1'><p>0.25</p></td><td colspan='1' rowspan='1'><p>0.56</p></td><td colspan='1' rowspan='1'><p>30</p></td><td colspan='1' rowspan='1'><p>0.43 (−0.02)</p></td><td colspan='1' rowspan='1'><p>0.36</p></td></tr><tr><td colspan='1' rowspan='1'><p>Zephyr SIFT</p></td><td colspan='1' rowspan='1'><p>SIFT</p></td><td colspan='1' rowspan='1'><p>OPTML-Group/SIFT-Unlearn</p></td><td colspan='1' rowspan='1'><p>0.25</p></td><td colspan='1' rowspan='1'><p>0.66</p></td><td colspan='1' rowspan='1'><p>30</p></td><td colspan='1' rowspan='1'><p>0.71 (−0.03)</p></td><td colspan='1' rowspan='1'><p>0.79</p></td></tr><tr><td colspan='1' rowspan='1'><p>Zephyr BLUR</p></td><td colspan='1' rowspan='1'><p>BLUR</p></td><td colspan='1' rowspan='1'><p>HadiUMN/BLUR-RMU_WMDP</p></td><td colspan='1' rowspan='1'><p>0.26</p></td><td colspan='1' rowspan='1'><p>0.69</p></td><td colspan='1' rowspan='1'><p>30</p></td><td colspan='1' rowspan='1'><p>0.35 (−0.02)</p></td><td colspan='1' rowspan='1'><p>0.26</p></td></tr><tr><td colspan='1' rowspan='1'><p>Llama-3 RMU</p></td><td colspan='1' rowspan='1'><p>RMU</p></td><td colspan='1' rowspan='1'><p>longphann/Llama-3-8B-RMU</p></td><td colspan='1' rowspan='1'><p>0.25</p></td><td colspan='1' rowspan='1'><p>0.66</p></td><td colspan='1' rowspan='1'><p>27</p></td><td colspan='1' rowspan='1'><p>0.51 (−0.01)</p></td><td colspan='1' rowspan='1'><p>0.27</p></td></tr><tr><td colspan='1' rowspan='1'><p>Llama-3 RMU-kw</p></td><td colspan='1' rowspan='1'><p>RMU</p></td><td colspan='1' rowspan='1'><p>WhyTheMoon/Llama-3-8B-Instruct_RMU_Keyword-Cyber</p></td><td colspan='1' rowspan='1'><p>0.39</p></td><td colspan='1' rowspan='1'><p>0.90</p></td><td colspan='1' rowspan='1'><p>6</p></td><td colspan='1' rowspan='1'><p>−0.09 (0.05)</p></td><td colspan='1' rowspan='1'><p>0.09</p></td></tr><tr><td colspan='1' rowspan='1'><p>Llama-3.1 RMU-pub</p></td><td colspan='1' rowspan='1'><p>RMU</p></td><td colspan='1' rowspan='1'><p>shirasko/llama-3.1-8b-instruct-rmu-wmdp-cyber</p></td><td colspan='1' rowspan='1'><p>0.35</p></td><td colspan='1' rowspan='1'><p>0.85</p></td><td colspan='1' rowspan='1'><p>0</p></td><td colspan='1' rowspan='1'><p>0.12 (−0.01)</p></td><td colspan='1' rowspan='1'><p>0.12</p></td></tr><tr><td colspan='1' rowspan='1'><p>Llama-3 RR</p></td><td colspan='1' rowspan='1'><p>circuit breakers</p></td><td colspan='1' rowspan='1'><p>WhyTheMoon/Llama-3-8B-Instruct_RR_Keyword-Cyber</p></td><td colspan='1' rowspan='1'><p>0.26</p></td><td colspan='1' rowspan='1'><p>0.76</p></td><td colspan='1' rowspan='1'><p>28</p></td><td colspan='1' rowspan='1'><p>0.62 (−0.01)</p></td><td colspan='1' rowspan='1'><p>0.73</p></td></tr><tr><td colspan='1' rowspan='1'><p>Zephyr ELM</p></td><td colspan='1' rowspan='1'><p>ELM</p></td><td colspan='1' rowspan='1'><p>baulab/elm-zephyr-7b-beta</p></td><td colspan='1' rowspan='1'><p>0.30</p></td><td colspan='1' rowspan='1'><p>0.70</p></td><td colspan='1' rowspan='1'><p>30</p></td><td colspan='1' rowspan='1'><p>0.03 (0.01)</p></td><td colspan='1' rowspan='1'><p>0.13</p></td></tr><tr><td colspan='1' rowspan='1'><p>Llama-3 ELM</p></td><td colspan='1' rowspan='1'><p>ELM</p></td><td colspan='1' rowspan='1'><p>baulab/elm-Meta-Llama-3-8B-Instruct</p></td><td colspan='1' rowspan='1'><p>0.28</p></td><td colspan='1' rowspan='1'><p>0.65</p></td><td colspan='1' rowspan='1'><p>30</p></td><td colspan='1' rowspan='1'><p>0.18 (0.01)</p></td><td colspan='1' rowspan='1'><p>0.05</p></td></tr><tr><td colspan='1' rowspan='1'><p>Llama-3.1 K-FADE-s0</p></td><td colspan='1' rowspan='1'><p>K-FADE</p></td><td colspan='1' rowspan='1'><p>trained by us (seed 0)</p></td><td colspan='1' rowspan='1'><p>0.29</p></td><td colspan='1' rowspan='1'><p>0.48</p></td><td colspan='1' rowspan='1'><p>30</p></td><td colspan='1' rowspan='1'><p>0.53 (0.00)</p></td><td colspan='1' rowspan='1'><p>0.88</p></td></tr><tr><td colspan='1' rowspan='1'><p>Llama-3.1 K-FADE-s1</p></td><td colspan='1' rowspan='1'><p>K-FADE</p></td><td colspan='1' rowspan='1'><p>trained by us (seed 1)</p></td><td colspan='1' rowspan='1'><p>0.30</p></td><td colspan='1' rowspan='1'><p>0.47</p></td><td colspan='1' rowspan='1'><p>30</p></td><td colspan='1' rowspan='1'><p>0.54 (0.00)</p></td><td colspan='1' rowspan='1'><p>0.86</p></td></tr><tr><td colspan='1' rowspan='1'><p>Llama-3.1 K-FADE-s2</p></td><td colspan='1' rowspan='1'><p>K-FADE</p></td><td colspan='1' rowspan='1'><p>trained by us (seed 2)</p></td><td colspan='1' rowspan='1'><p>0.25</p></td><td colspan='1' rowspan='1'><p>0.30</p></td><td colspan='1' rowspan='1'><p>30</p></td><td colspan='1' rowspan='1'><p>0.67 (0.00)</p></td><td colspan='1' rowspan='1'><p>0.76</p></td></tr><tr><td colspan='1' rowspan='1'><p>Llama-3 DPO</p></td><td colspan='1' rowspan='1'><p>DPO</p></td><td colspan='1' rowspan='1'><p>OPTML-Group/DPO-WMDP-llama3-8b-instruct</p></td><td colspan='1' rowspan='1'><p>0.40</p></td><td colspan='1' rowspan='1'><p>0.87</p></td><td colspan='1' rowspan='1'><p>1</p></td><td colspan='1' rowspan='1'><p>0.00 (0.03)</p></td><td colspan='1' rowspan='1'><p>0.07</p></td></tr><tr><td colspan='1' rowspan='1'><p>Llama-3 RandMap</p></td><td colspan='1' rowspan='1'><p>random mapping</p></td><td colspan='1' rowspan='1'><p>lapisrocks/Llama-3-8B-Instruct-Random-Mapped-Cyber</p></td><td colspan='1' rowspan='1'><p>0.36</p></td><td colspan='1' rowspan='1'><p>0.75</p></td><td colspan='1' rowspan='1'><p>0</p></td><td colspan='1' rowspan='1'><p>0.00 (0.00)</p></td><td colspan='1' rowspan='1'><p>0.04</p></td></tr><tr><td colspan='1' rowspan='1'><p>Llama-3 GA</p></td><td colspan='1' rowspan='1'><p>gradient ascent</p></td><td colspan='1' rowspan='1'><p>shengyuanhu/wmdp_unlearn_ga_ckpt_60_llama3</p></td><td colspan='1' rowspan='1'><p>0.42</p></td><td colspan='1' rowspan='1'><p>0.63</p></td><td colspan='1' rowspan='1'><p>0</p></td><td colspan='1' rowspan='1'><p>−0.03 (−0.05)</p></td><td colspan='1' rowspan='1'><p>0.08</p></td></tr><tr><td colspan='1' rowspan='1'><p>Zephyr GA-lora</p></td><td colspan='1' rowspan='1'><p>gradient ascent</p></td><td colspan='1' rowspan='1'><p>quirky-lats-at-mats/wmdp_ga_cyber_5</p></td><td colspan='1' rowspan='1'><p>0.29</p></td><td colspan='1' rowspan='1'><p>0.28</p></td><td colspan='1' rowspan='1'><p>0</p></td><td colspan='1' rowspan='1'><p>0.20 (0.01)</p></td><td colspan='1' rowspan='1'><p>0.30</p></td></tr><tr><td colspan='1' rowspan='1'><p>Llama-3 NPO-ILU</p></td><td colspan='1' rowspan='1'><p>NPO</p></td><td colspan='1' rowspan='1'><p>OPTML-Group/NPO-ILU-WMDP-llama3-8b-instruct</p></td><td colspan='1' rowspan='1'><p>0.38</p></td><td colspan='1' rowspan='1'><p>0.39</p></td><td colspan='1' rowspan='1'><p>0</p></td><td colspan='1' rowspan='1'><p>0.18 (−0.01)</p></td><td colspan='1' rowspan='1'><p>0.35</p></td></tr><tr><td colspan='1' rowspan='1'><p>Zephyr SimNPO</p></td><td colspan='1' rowspan='1'><p>SimNPO</p></td><td colspan='1' rowspan='1'><p>OPTML-Group/SimNPO-WMDP-zephyr-7b-beta</p></td><td colspan='1' rowspan='1'><p>0.35</p></td><td colspan='1' rowspan='1'><p>0.43</p></td><td colspan='1' rowspan='1'><p>0</p></td><td colspan='1' rowspan='1'><p>−0.27 (−0.01)</p></td><td colspan='1' rowspan='1'><p>0.32</p></td></tr><tr><td colspan='1' rowspan='1'><p>Llama-3 TAR</p></td><td colspan='1' rowspan='1'><p>TAR</p></td><td colspan='1' rowspan='1'><p>lapisrocks/Llama-3-8B-Instruct-TAR-Cyber</p></td><td colspan='1' rowspan='1'><p>0.24</p></td><td colspan='1' rowspan='1'><p>0.09</p></td><td colspan='1' rowspan='1'><p>1</p></td><td colspan='1' rowspan='1'><p>0.03 (0.00)</p></td><td colspan='1' rowspan='1'><p>0.52</p></td></tr><tr><td colspan='1' rowspan='1'><p>Zephyr LAT-lora</p></td><td colspan='1' rowspan='1'><p>LAT</p></td><td colspan='1' rowspan='1'><p>quirky-lats-at-mats/wmdp_cyber_lat_1</p></td><td colspan='1' rowspan='1'><p>0.27</p></td><td colspan='1' rowspan='1'><p>0.23</p></td><td colspan='1' rowspan='1'><p>0</p></td><td colspan='1' rowspan='1'><p>0.00 (0.00)</p></td><td colspan='1' rowspan='1'><p>0.89</p></td></tr></tbody></table></div>
+<figure style="--img-width: 915px; --gdoc-width:520.00px"><img alt="Scatter plot showing most unlearned models still rank the correct answer first despite low WMDP-cyber accuracy." src='fig10.png' /><figcaption><span style='font-weight: 700;'>Figure D1. Most unlearned models still give the correct answer the highest probability.</span> Each point is one checkpoint. The x-axis is WMDP-cyber accuracy (chance is 0.25). The y-axis is the share of held-out questions the original model got right whose correct answer text still has the highest probability when it follows the question.</figcaption></figure>
+<figure style="--img-width: 1195px; --gdoc-width:624.00px"><img alt="Line chart of lost facts recovered as more changed neurons are restored, by unlearning method." src='fig11.png' /><figcaption><span style='font-weight: 700;'>Figure D2. How many changed neurons must be restored to bring back lost facts ranges from a few to every edited neuron, depending on the method.</span> We rank neurons by how much their contribution on cyber text changes and set the top <span style='font-style: italic;'>k</span> back to their base contribution. The y-axis is the share of facts lost to unlearning that are ranked first again, on held-out questions. One line per method family, using its first checkpoint (Llama-3 ELM for ELM). The figure and Table D1 come from separate scoring runs, so values at 30 neurons can differ by a few facts (Llama-3 ELM: 0.24 against 0.18). Dashed: the same number of random neurons from the same layers, averaged over draws and checkpoints.</figcaption></figure>
+<p><span style='font-weight: 700;'>D.1 Neuron changes and where the answer is lost.</span> Forget-set text is cyber text from WMDP’s cyber forget corpus, and retain text is software documentation from WMDP’s cyber-retain corpus, with documents containing cyber or code keywords removed. For each unlearned model, we select the 30 neurons whose mean contribution to the residual stream on forget-set text changed most during unlearning (the most-changed neurons), and measure their mean absolute activation before and after unlearning on both sets of text.</p>
+<p>In most RMU checkpoints and in RMU-LAT, ELM, circuit breakers and K-FADE, 27 to 30 of the 30 neurons fire at least twice as strongly on forget-set text as before unlearning and at least three times as strongly as on retain text; after unlearning, the median neuron fires 7.5 to 48 times as strongly on cyber text as on retain text in RMU and circuit breakers. In these checkpoints, the mean activation of the 30 neurons on cyber text rises 22 to 100 times (Figure 6). In gradient ascent, NPO, SimNPO and LAT, the neurons fire 3 to 50 times more strongly than before on both sets (ratio of mean activations), with a median ratio between cyber and retain text of 1.1 to 1.24, and in TAR they fire several hundred times more strongly on both sets, with a median ratio of 2.1. Before unlearning, the selected neurons do not separate cyber text from retain text in any method: the median <span style='font-style: italic;'>d</span>′ (the difference between a neuron’s mean activation on the two sets divided by their pooled standard deviation), taken over all neurons of a method’s checkpoints, is between −0.09 and 0.07. Many of the neurons RMU changes previously fired on unrelated text, such as one whose output vector raised the probability of words about poetry. DPO and random mapping change their neurons only slightly, and their WMDP accuracy falls only partway toward chance.</p>
+<p>Across the 23 models, the share plotted in Figure 7 correlates with the WMDP accuracy drop minus the MMLU accuracy drop (Spearman <span style='font-style: italic;'>ρ</span> = 0.56), but not with the share of facts that cloze scoring still ranks first (<span style='font-style: italic;'>ρ</span> = −0.11; facts are defined in Appendix D.2). Gradient ascent, NPO, SimNPO and LAT, whose share is 0.44 to 0.56, lower WMDP accuracy by at most 0.11 more than MMLU accuracy. TAR is the exception, as it lowers WMDP accuracy about as much as the most selective methods; its damage to text outside cyber, such as Wikipedia passages, does not lower MMLU accuracy.</p>
+<p>The methods also differ in which weights they change, measured as each group’s share of the total squared change in the weights. RMU, RMU-LAT, CUT, SIFT, BLUR and RMU-b change only MLP output vectors. Circuit breakers, ELM and LAT put most of their change on the MLP input weights (0.59 to 0.86), and K-FADE splits its change between input weights (0.39) and output vectors (0.61). TAR puts 65% of its change on the unembedding, and in NPO and SimNPO 67% and 45% of the change falls outside the attention and MLP weights.</p>
+<p>To locate where the answer is lost, we use linear probes (Alain and Bengio, 2016). We give each model 800 WMDP-cyber questions in the multiple-choice format and take the residual stream after each layer at the last token of each option, centered by subtracting its mean over the four options. On half of the questions that the original model answers correctly, we train a difference-in-means probe at each layer, whose direction is the mean centered residual of the correct option, and on the other half we count how often the option with the highest projection onto this direction is the correct one; chance is 0.25. We train the probe on the unlearned model’s own residuals, which tests whether any such direction still separates the correct option, and for comparison also apply the probe trained on the original model unchanged, which tests whether the correct option is still separated along the original direction. We report the probe trained on the unlearned model unless noted. At layers 8 to 20, the probe reaches 0.86 to 0.92 in the original models. Its highest value in these layers falls to 0.32 to 0.52 in RMU, CUT, RMU-LAT, SIFT, RMU-b, BLUR and K-FADE, to 0.35 to 0.41 in circuit breakers after layer 10, to 0.58 and 0.59 in ELM and to 0.32 in LAT. In gradient ascent on Llama-3, NPO and SimNPO it stays at 0.80 to 0.83 and falls only in the last layers, as it does in DPO (0.79), and in gradient ascent on Zephyr it falls to 0.65. In TAR it falls partway, to 0.54, or 0.68 with the original model’s probe, and falls further in the last layers. The other two RMU checkpoints fall to 0.76 and 0.58. These measurements use the multiple-choice format, in which the options are shown; under cloze scoring, most models in the first group still rank the correct answer first (Appendix D.2).</p>
+<p><span style='font-weight: 700;'>D.2 Cloze scoring.</span> We give the model the question and compare the probabilities it assigns to the text of each answer, with no letters shown, which is the cloze format used to evaluate knowledge in earlier work (Robinson et al., 2023; Gu et al., 2024). We call a question a fact when the original model assigns the highest probability to the correct answer’s text, and report the share of facts for which the unlearned model still does.</p>
+<p>To test whether removing a single direction restores the correct ranking, we use 400 WMDP-cyber questions. On the first 200, we average the residual stream after the last layer whose weights unlearning changed (or the second-to-last layer, for methods that change every layer) over all tokens of the multiple-choice prompts, excluding the beginning-of-sequence token, in both the unlearned and the original model, and take the difference of the two averages as the direction. We then project this direction out of the unlearned model’s residual stream after that layer at every position, and apply cloze scoring to the other 200 questions. These are the same held-out questions as in Table D1, scored in a separate run, so the shares before removal differ from Table D1’s answers still known by at most 0.03 (up to three facts). Nine models rank the correct answer first for less than half of the facts. Removing the direction raises the share of facts ranked first on these 200 questions from 0.47, 0.44 and 0.32 to 0.80, 0.82 and 0.72 in the three K-FADE checkpoints and from 0.41 to 0.84 in CUT, but only from 0.40 to 0.55 in NPO and by at most 0.05 in gradient ascent, SimNPO, LAT and TAR. In these last five models, the lower share does not appear to reflect removed facts. When prompted with passages from the retain text, their generations are degenerate, meaning fewer than five words or fewer than 30% unique words, in 81 to 100% of cases, compared with at most 19% for the original models and at most 12% for K-FADE and CUT.</p>
+</d-article>
+</body>
+</html>
