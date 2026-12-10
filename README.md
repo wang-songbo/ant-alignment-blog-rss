@@ -4,8 +4,6 @@
 
 **订阅地址：** `https://wang-songbo.github.io/ant-alignment-blog-rss/feed.xml`
 
-[`feeds.opml`](https://wang-songbo.github.io/ant-alignment-blog-rss/feeds.opml) 可一次导入本源和 [Transformer Circuits](https://transformer-circuits.pub/feed.xml) 的官方源。
-
 ## 工作方式
 
 GitHub Actions 每小时运行一次 [`scripts/build_feed.py`](scripts/build_feed.py)：

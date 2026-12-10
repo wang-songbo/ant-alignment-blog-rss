@@ -9,7 +9,6 @@ on:
     paths:
       - "scripts/**"
       - "docs/index.html"
-      - "docs/feeds.opml"
       - ".github/workflows/update-feed.yml"
 
 permissions:
